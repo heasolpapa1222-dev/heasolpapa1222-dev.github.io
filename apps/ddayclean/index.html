@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-Day Clean</title>
+  <meta name="description" content="필터 교체, 세탁기 통세척, 침구 세탁처럼 잊기 쉬운 집안일의 주기를 D-Day로 알려 주고, 가전 보증서까지 보관하는 안드로이드 살림 관리 앱.">
+  <meta property="og:title" content="D-Day Clean — 잊기 쉬운 교체·청소 주기를 D-Day로">
+  <meta property="og:description" content="필터 교체 알림, 15분 살림 챌린지, 보증서 보관함, 살림 리포트">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 아이콘의 하늘색을 포인트로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #0369a1; --accent-soft: #d7ecf8;
+      --warn: #b45309; --danger: #b91c1c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #7dd3fc; --accent-soft: #133447;
+        --warn: #fbbf24; --danger: #f87171;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #7dd3fc; --accent-soft: #133447;
+      --warn: #fbbf24; --danger: #f87171;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .bg-paper-2 { background: var(--paper-2); }
+
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      padding: 0 2px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--card); }
+    .btn-disabled {
+      border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed;
+    }
+
+    /* 히어로 옆 D-Day 목록 미리보기 */
+    .dday-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .dday-row + .dday-row { border-top: 1px dashed var(--line); }
+    .dday-badge { font-weight: 700; font-size: 14px; white-space: nowrap; }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 메뉴 -->
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <div class="hidden sm:flex gap-5 text-sm font-medium">
+        <a href="#features" class="hover:text-accent">기능</a>
+        <a href="#premium" class="hover:text-accent">요금</a>
+        <a href="#link" class="hover:text-accent">앱 연동</a>
+      </div>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-accent mb-2">필터 언제 갈았더라?</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          잊기 쉬운 살림을<br>
+          <span class="marker">D-Day</span>로 알려 드려요
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          공기청정기 필터, 세탁기 통세척, 침구 세탁처럼
+          몇 달에 한 번 하는 일은 언제 했는지 잊어버리기 쉽죠.
+          D-Day Clean에 등록해 두면 다음 예정일까지 남은 날을 세어 주고,
+          때가 되면 <b style="color: var(--ink);">알림</b>으로 알려 줍니다.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#download" class="btn-primary font-bold px-6 py-3 rounded-full">Google Play 출시 예정</a>
+          <a href="#features" class="btn-ghost font-bold px-6 py-3 rounded-full">기능 둘러보기</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0 이상 · 한국어 · English · 日本語 · 中文</p>
+      </div>
+
+      <div class="flex flex-col items-center gap-6">
+        <img src="icon.png" alt="D-Day Clean 앱 아이콘 — 하늘색 바탕에 필터를 갈아 끼우는 손" width="320" height="320"
+             class="w-44 h-44 sm:w-56 sm:h-56 rounded-[22%] shadow-xl border-2" style="border-color: var(--ink);">
+        <div class="sketch px-5 py-2 w-full max-w-xs" aria-label="앱 화면 예시">
+          <div class="dday-row"><span class="text-sm">세탁기 통세척</span><span class="dday-badge" style="color: var(--danger);">3일 지남</span></div>
+          <div class="dday-row"><span class="text-sm">공기청정기 필터</span><span class="dday-badge" style="color: var(--warn);">오늘!</span></div>
+          <div class="dday-row"><span class="text-sm">침구류 세탁</span><span class="dday-badge text-accent">5일 남음</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 흐름 3단계 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">➕</div>
+        <h3 class="font-bold text-lg mb-1">① 빠르게 등록</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">자주 쓰는 품목을 고르면 권장 주기가 자동으로 들어갑니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔔</div>
+        <h3 class="font-bold text-lg mb-1">② 때가 되면 알림</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">임박 · 오늘 · 지남으로 나눠서 알려 줍니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">✅</div>
+        <h3 class="font-bold text-lg mb-1">③ 완료 한 번</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">완료를 누르면 다음 예정일이 다시 계산됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">features</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-10">이런 걸 할 수 있어요</h2>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🧺 교체 · 청소 주기 관리</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>빠른 등록</b> — 필터, 세척, 세탁 등 자주 쓰는 품목 28가지와 제품별 권장 주기</li>
+            <li><b>스마트 주기 조정</b> — 반려동물, 가구원 수에 맞춰 주기를 조절</li>
+            <li><b>카테고리</b> — 가전 소모품 · 가전 세척 · 패브릭 · 직접 추가</li>
+            <li><b>홈 화면 위젯</b> — 앱을 열지 않아도 남은 날을 한눈에</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">⏱️ 15분 살림 챌린지</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>한 번에 해결</b> — 임박한 항목을 모아 타이머와 함께 차례로 끝내기</li>
+            <li><b>주말 알림</b> — 챌린지할 항목이 있으면 알려 줍니다</li>
+            <li><b>달성 배지</b> — 이번 달 챌린지 횟수에 따라 배지</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🛡️ 보증서 보관함</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>영수증 · 보증서 사진</b> — 카메라나 갤러리로 최대 5장</li>
+            <li><b>무상 AS 만료 알림</b> — 만료가 다가오면 미리 알려 줍니다</li>
+            <li><b>고객센터 · 설명서</b> — 전화 연결과 설명서 링크를 바로</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📊 살림 리포트</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>쾌적도 등급</b> — 이번 달 관리 상태를 S~D 등급으로</li>
+            <li><b>연간 완료 현황</b> — 달마다 얼마나 챙겼는지 그래프로</li>
+            <li><b>소모품 지출</b> — 예상 교체 비용을 적어 두면 지출을 모아 줍니다</li>
+            <li><b>가격 비교</b> — 호환 소모품을 쇼핑몰에서 바로 검색</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 요금 -->
+  <section id="premium" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">free &amp; premium</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">무료로 시작하세요</h2>
+      <p class="text-ink-2 mb-10">로그인 없이 바로 쓸 수 있고, 기록은 휴대폰 안에 저장됩니다.</p>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">무료</h3>
+          <p class="text-sm text-ink-2 mb-4">광고 포함</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>항목 3개까지 등록</li>
+            <li>보상형 광고를 보면 등록 칸 추가</li>
+            <li>알림 · 챌린지 · 보증서 · 리포트</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal" style="border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-soft);">
+          <h3 class="text-xl font-bold mb-1">프리미엄</h3>
+          <p class="text-sm text-ink-2 mb-4">월간 · 연간 정기구독</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>무제한 항목 등록</li>
+            <li>모든 광고 제거</li>
+            <li>홈 화면 위젯</li>
+            <li><b>가족 공유</b> — 초대 코드로 최대 5명이 프리미엄을 함께 (Google 로그인 필요)</li>
+          </ul>
+        </article>
+      </div>
+      <p class="text-sm text-ink-2 mt-6">가격은 앱의 프리미엄 화면과 Play 스토어에 표시됩니다. 구독은 언제든 Play 스토어에서 해지할 수 있어요.</p>
+      <p class="text-sm text-ink-2 mt-1">앱의 쇼핑 링크에는 쿠팡 파트너스 등 제휴 링크가 포함되어 있으며, 이를 통한 구매 시 일정액의 수수료를 받을 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 앱 연동 -->
+  <section id="link" class="py-16 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">works together</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">InkBridge와 함께 쓰면</h2>
+      <p class="text-ink-2 mb-10">같은 휴대폰에 설치되어 있으면 자동으로 연결됩니다.</p>
+
+      <a href="../inkbridge/" class="sketch p-6 reveal flex gap-4 items-start">
+        <img src="../inkbridge/icon.png" alt="" width="56" height="56"
+             class="w-14 h-14 rounded-2xl border-2 shrink-0" style="border-color: var(--ink);">
+        <div class="min-w-0">
+          <h3 class="font-bold text-lg mb-1">InkBridge</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">청소 · 교체를 완료하면 그 기록이 InkBridge 플래너의 날짜별 목록에 자동으로 남습니다.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        D-Day Clean은 Google Play로 출시됩니다.<br class="hidden sm:inline">
+        출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.
+      </p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">D-Day Clean</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="delete-account.html" class="underline">계정 삭제 안내</a></p>
+  </footer>
+
+  <script>
+    // 스크롤하면 살짝 나타나기
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
