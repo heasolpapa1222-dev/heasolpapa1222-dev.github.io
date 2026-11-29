@@ -54,6 +54,8 @@
     }
     a.sketch { transition: transform .15s, box-shadow .15s; }
     a.sketch:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent); }
+    .card-links a { color: var(--accent); font-weight: 700; }
+    .card-links a:hover { text-decoration: underline; }
     .placeholder {
       border: 2px dashed var(--line);
       border-radius: 18px;
@@ -105,6 +107,37 @@
             <p class="text-sm font-bold text-accent mt-3">자세히 보기 →</p>
           </div>
         </a>
+
+        <!-- 소개 페이지가 없는 앱: 카드 대신 정책 문서 링크를 보여 줌 -->
+        <div class="sketch p-5 flex gap-4 items-start">
+          <img src="apps/ddayhanja/icon.png" alt="" width="72" height="72"
+               class="w-[72px] h-[72px] rounded-2xl border-2 shrink-0" style="border-color: var(--ink);">
+          <div class="min-w-0">
+            <h3 class="font-bold text-lg leading-snug">D-day 한자</h3>
+            <p class="text-xs text-ink-2 mb-2">Android · 한자 학습 · 출시 준비 중</p>
+            <p class="text-sm text-ink-2 leading-relaxed">
+              시험 날짜에 맞춰 하루 공부량을 정해 주고, 간격 반복 복습과 손글씨 쓰기로 급수 한자를 익히는 한자 학습 앱.
+            </p>
+            <p class="text-sm mt-3 card-links">
+              <a href="apps/ddayhanja/privacy.html">개인정보처리방침</a> · <a href="apps/ddayhanja/terms.html">이용약관</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="sketch p-5 flex gap-4 items-start">
+          <img src="apps/ddayclean/icon.png" alt="" width="72" height="72"
+               class="w-[72px] h-[72px] rounded-2xl border-2 shrink-0" style="border-color: var(--ink);">
+          <div class="min-w-0">
+            <h3 class="font-bold text-lg leading-snug">D-Day Clean</h3>
+            <p class="text-xs text-ink-2 mb-2">Android · 생활 관리 · 출시 준비 중</p>
+            <p class="text-sm text-ink-2 leading-relaxed">
+              청소·교체 일정을 알려 주고 보증서까지 보관하는 집안 관리 앱. 가족과 일정을 함께 나눌 수 있어요.
+            </p>
+            <p class="text-sm mt-3 card-links">
+              <a href="apps/ddayclean/privacy.html">개인정보처리방침</a> · <a href="apps/ddayclean/delete-account.html">계정 삭제</a>
+            </p>
+          </div>
+        </div>
 
         <div class="placeholder p-5 flex items-center justify-center text-center min-h-[140px]">
           <p class="font-hand text-2xl">다음 앱을 만드는 중…</p>
