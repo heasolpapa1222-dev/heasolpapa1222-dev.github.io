@@ -108,6 +108,39 @@
     .katex { font-size: 1.15em; color: var(--ink); }
     .demo-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
+    /* ── 키캡 입체 미리보기 (앱의 키캡과 같은 원리: 위는 밝게, 아래는 어둡게 기울어진 옆면 + 안쪽 윗면) ──
+       CSS 테두리 4면이 모서리에서 사선으로 만나는 성질로 비스듬한 옆면을 그림 */
+    .keycap {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 46px; height: 50px; padding: 0 10px;
+      font-weight: 700; font-size: 18px; border-radius: 7px;
+      border-style: solid; border-width: 4px 6px 9px 6px;
+      user-select: none; cursor: pointer;
+      transition: border-width .06s, margin .06s;
+    }
+    .keycap:active { border-width: 4px 6px 4px 6px; margin-top: 5px; height: 45px; }
+    .keycap.wide { min-width: 96px; }
+    .keycap.gold {
+      color: #f0cc6e; background: #26272c;
+      border-top-color: #56575c; border-left-color: #3a3b40; border-right-color: #17181b; border-bottom-color: #101113;
+      box-shadow: 0 0 0 1.5px #7d6530, inset 0 0 0 1px #7d6530;
+      text-shadow: 0 0 6px rgba(235, 197, 96, .45);
+    }
+    .keycap.rose {
+      color: #f2bfa6; background: #26272c;
+      border-top-color: #56575c; border-left-color: #3a3b40; border-right-color: #17181b; border-bottom-color: #101113;
+      box-shadow: 0 0 0 1.5px #7a5649, inset 0 0 0 1px #7a5649;
+      text-shadow: 0 0 6px rgba(236, 170, 140, .45);
+    }
+    .keycap.light {
+      color: #202124; background: #fbfbfc;
+      border-top-color: #ffffff; border-left-color: #f4f5f6; border-right-color: #babdc2; border-bottom-color: #8a8c90;
+      box-shadow: 0 0 0 1.5px #b0b5bc, inset 0 0 0 1px #b0b5bc;
+    }
+    .keyboard-demo { border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .keyboard-demo.dark { background: #0a0a0c; }
+    .keyboard-demo.bright { background: #e6e8eb; }
+
     .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
     .reveal.on { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
@@ -124,6 +157,7 @@
       <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
       <div class="hidden sm:flex gap-5 text-sm font-medium">
         <a href="#features" class="hover:text-accent">기능</a>
+        <a href="#themes" class="hover:text-accent">꾸미기</a>
         <a href="#tools" class="hover:text-accent">도구</a>
         <a href="#videos" class="hover:text-accent">사용법 영상</a>
         <a href="#premium" class="hover:text-accent">프리미엄</a>
@@ -251,6 +285,66 @@
             <li><b>스니펫</b> — 자주 쓰는 LaTeX를 저장해 한 번에 전송</li>
           </ul>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 꾸미기: 테마 · 입체 키 · 키 소리 (2026-12 업데이트) -->
+  <section id="themes" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">themes</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">내 마음대로 꾸미는 키보드 <span class="chip align-middle" style="background: var(--accent-soft); color: var(--accent);">🆕 12월 업데이트</span></h2>
+      <p class="text-ink-2 mb-8">테마 · 입체 키 · 기계식 키보드 소리까지. 키보드 오른쪽 디스크의 <b>🎨 테마</b> 버튼으로 바로 바꿀 수 있어요.</p>
+
+      <!-- 입체 키캡 미리보기 -->
+      <div class="grid md:grid-cols-2 gap-4 mb-10">
+        <div class="sketch p-4 reveal">
+          <p class="font-hand text-xl text-ink-2 mb-2">금색 테마 · 눌러 보세요</p>
+          <div class="keyboard-demo dark" aria-label="금색 입체 키 예시">
+            <span class="keycap gold">∫</span><span class="keycap gold">√</span><span class="keycap gold">π</span>
+            <span class="keycap gold">x²</span><span class="keycap gold wide">Space</span><span class="keycap gold">⏎</span>
+          </div>
+        </div>
+        <div class="sketch p-4 reveal">
+          <p class="font-hand text-xl text-ink-2 mb-2">기본(밝은) 테마 · 눌러 보세요</p>
+          <div class="keyboard-demo bright" aria-label="밝은 입체 키 예시">
+            <span class="keycap light">∑</span><span class="keycap light">α</span><span class="keycap light">∞</span>
+            <span class="keycap light">x₂</span><span class="keycap light wide">Space</span><span class="keycap light">⏎</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🔲</div>
+          <h3 class="font-bold mb-1">키캡 입체감</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">진짜 키캡을 위에서 본 모양. 누르면 쏙 내려앉아요. L자 엔터, 명령어 버퍼, 미리보기, 양쪽 디스크까지 입체로. 밝은 기본 테마에서도 됩니다.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🎨</div>
+          <h3 class="font-bold mb-1">다크 테마 — 로즈골드 · 금색</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">검은 바탕에 금속빛 키와 글자. <b>CAS 계산기도 같은 테마</b>로 맞춰집니다.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="flex items-center justify-between mb-2"><span class="text-2xl">🖼️</span><span class="chip">⭐ 정기구독</span></div>
+          <h3 class="font-bold mb-1">커스텀 이미지 테마</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">내 사진을 키보드 배경으로. 반투명 키라 사진이 비쳐 보이고, 글자가 잘 보이게 배경 밝기도 조절할 수 있어요.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🔊</div>
+          <h3 class="font-bold mb-1">기계식 키보드 소리</h3>
+          <p class="text-sm text-ink-2 leading-relaxed"><b>청축</b>(딸깍) · <b>적축</b>(톡) · <b>흑축</b>(툭) · <b>몽글몽글</b>(뽁). 휴대폰이 무음·진동 모드면 소리가 나지 않아요.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="flex items-center justify-between mb-2"><span class="text-2xl">✨</span><span class="chip">⭐ 정기구독</span></div>
+          <h3 class="font-bold mb-1">빛 흐름 · 반짝이</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">키 글자와 구분선 위로 빛이 흐르고 별이 반짝. 휴대폰을 기울이면 별빛이 따라 움직여요. 빛의 속도 · 길이 · 별 개수를 따로 조절.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🧮</div>
+          <h3 class="font-bold mb-1">CAS 계산기 버튼 빛</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">엔터 · 탭 · CAS 키 위로 사선 빛줄기가 지나가요. 같은 빛이 명령어 버퍼에도 <span class="chip">⭐</span></p>
+        </div>
       </div>
     </div>
   </section>
