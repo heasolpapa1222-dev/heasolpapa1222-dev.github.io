@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-day 수학</title>
+  <meta name="description" content="시험 날짜에 맞춰 오늘 풀 문제를 정해 주고, 단원 연습·오답 복습·시험지 출제와 인쇄로 고등학교 수학을 다지는 안드로이드 수학 문제 앱.">
+  <meta property="og:title" content="D-day 수학 — 시험일까지 매일 푸는 고등 수학">
+  <meta property="og:description" content="오늘의 문제, 단원 연습, 오답 복습, 시험지 PDF까지">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 아이콘의 남색·구릿빛을 포인트로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #2b3f66; --accent-soft: #dde3ef;
+      --copper: #a8674c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #a9bde4; --accent-soft: #232c40;
+        --copper: #e2a88c;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #a9bde4; --accent-soft: #232c40;
+      --copper: #e2a88c;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    /* 수식 느낌의 기울인 명조 */
+    .font-math { font-family: 'Noto Serif KR', 'Times New Roman', serif; font-style: italic; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .text-copper { color: var(--copper); }
+    .bg-paper-2 { background: var(--paper-2); }
+
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      padding: 0 2px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--card); }
+    .btn-disabled {
+      border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed;
+    }
+
+    /* 시험지 미리보기 */
+    .sheet {
+      background: #fffdf8; color: #26241f;
+      border: 2px solid var(--ink); border-radius: 6px;
+      box-shadow: 6px 6px 0 var(--line);
+    }
+    .sheet .q { border-bottom: 1px dashed #d9d4c7; }
+    .sheet .q:last-child { border-bottom: 0; }
+    .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .85em; }
+    .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px; }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 메뉴 -->
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <div class="hidden sm:flex gap-5 text-sm font-medium">
+        <a href="#features" class="hover:text-accent">기능</a>
+        <a href="#paper" class="hover:text-accent">시험지</a>
+        <a href="#premium" class="hover:text-accent">요금</a>
+        <a href="#link" class="hover:text-accent">앱 연동</a>
+      </div>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-copper mb-2">시험까지 남은 날, 매일 조금씩</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          D-Day까지,<br>
+          <span class="marker">매일 푸는</span> 고등 수학
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          시험 날짜와 하루 목표만 정하면, D-day 수학이 매일
+          <b style="color: var(--ink);">오늘 풀 문제</b>를 골라 줍니다.
+          틀린 문제는 오답 복습으로 다시 만나고, 원하는 단원으로
+          시험지를 만들어 PDF로 저장하거나 바로 인쇄할 수 있어요.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#download" class="btn-primary font-bold px-6 py-3 rounded-full">Google Play 출시 예정</a>
+          <a href="#features" class="btn-ghost font-bold px-6 py-3 rounded-full">기능 둘러보기</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0 이상 · 한국어 · English</p>
+      </div>
+
+      <div class="flex justify-center">
+        <img src="icon.png" alt="D-day 수학 앱 아이콘 — 남색 바탕에 정적분 식과 D-day math 글자" width="320" height="320"
+             class="w-56 h-56 sm:w-72 sm:h-72 rounded-[22%] shadow-xl border-2" style="border-color: var(--ink);">
+      </div>
+    </div>
+  </section>
+
+  <!-- 흐름 3단계 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🎯</div>
+        <h3 class="font-bold text-lg mb-1">① 목표 정하기</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">시험 이름과 날짜, 하루에 풀 문제 수를 정하면 홈에 D-day가 표시됩니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">✏️</div>
+        <h3 class="font-bold text-lg mb-1">② 오늘의 문제</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">객관식은 번호를, 단답형은 답을 입력하면 바로 채점하고 해설을 보여 줍니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔁</div>
+        <h3 class="font-bold text-lg mb-1">③ 틀린 문제 다시</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">틀린 문제는 오답 복습에 모여서 언제든 다시 풀 수 있어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 다루는 과목 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <article class="sketch p-6 sm:p-8 reveal">
+      <p class="font-hand text-2xl text-copper">units</p>
+      <h2 class="font-soft text-2xl sm:text-3xl font-bold mb-3">2022 개정 교육과정 <span class="marker">단원별</span>로 정리했어요</h2>
+      <p class="text-ink-2 leading-relaxed mb-6">
+        과목 → 중단원 → 소단원으로 나뉘어 있어서, 배우고 있는 단원만 골라 연습할 수 있습니다.
+        문제는 직접 만들고 계산으로 검증한 뒤 싣고, 단원은 계속 늘려 가고 있어요.
+      </p>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="bg-paper-2 rounded-xl p-4">
+          <p class="font-bold mb-2">공통수학2</p>
+          <div class="flex flex-wrap gap-2"><span class="chip">명제</span><span class="chip">함수와 그래프</span></div>
+        </div>
+        <div class="bg-paper-2 rounded-xl p-4">
+          <p class="font-bold mb-2">대수</p>
+          <div class="flex flex-wrap gap-2"><span class="chip">지수와 로그</span></div>
+        </div>
+        <div class="bg-paper-2 rounded-xl p-4">
+          <p class="font-bold mb-2">미적분Ⅰ</p>
+          <div class="flex flex-wrap gap-2"><span class="chip">도함수의 활용</span><span class="chip">적분</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-copper">features</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-10">이런 걸 할 수 있어요</h2>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📅 D-Day와 오늘의 문제</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>시험까지 남은 날</b> — 홈 화면에서 D-day를 한눈에</li>
+            <li><b>하루 목표</b> — 정한 개수만큼 매일 새 문제를 골라 줍니다</li>
+            <li><b>또렷한 수식</b> — 분수·지수·적분 기호를 교과서처럼 깔끔하게 보여 줍니다</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📚 단원 연습과 오답 복습</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>단원 연습</b> — 소단원 하나, 중단원 전체, 여러 단원 섞기 중에 골라 풀기</li>
+            <li><b>바로 채점 · 해설</b> — 풀고 나면 정답과 풀이 과정을 바로 확인</li>
+            <li><b>오답 복습</b> — 틀린 문제만 모아 다시 풀기</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🖨️ 시험지 만들기</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>단원 출제</b> — 과목, 단원, 문항 수, 난이도를 골라 나만의 시험지</li>
+            <li><b>정답지</b> — 정답만 빠르게, 또는 정답과 해설까지</li>
+            <li><b>출제 기록</b> — 만든 시험지를 번호로 남겨 두고 언제든 다시 인쇄</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📝 종이 문제도 함께</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>종이 문제 노트</b> — 학교 시험지·문제집에서 틀린 문제를 사진으로 모아 두기</li>
+            <li><b>오답 시험지</b> — 앱 오답과 종이 문제를 한 장의 시험지로 인쇄</li>
+            <li><b>손으로 풀기</b> — InkBridge 연습장에 문제를 붙여 펜으로 풀이</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 시험지 미리보기 -->
+  <section id="paper" class="pb-16 sm:pb-20">
+    <div class="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
+      <div class="reveal">
+        <p class="font-hand text-2xl text-copper">print &amp; PDF</p>
+        <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-4">시험지는 <span class="marker">PDF로 바로</span></h2>
+        <p class="text-ink-2 leading-relaxed mb-4">
+          번호 옆에 문제를 바로 배치한 깔끔한 시험지를 만들어, 다운로드 폴더에 저장하거나
+          프린터로 바로 인쇄합니다. 풀이 공간을 넣을지도 고를 수 있어요.
+        </p>
+        <p class="text-ink-2 leading-relaxed">
+          이미 출제한 문항은 빼고 만들 수 있어서, 같은 단원으로 여러 번 출제해도 겹치지 않습니다.
+        </p>
+      </div>
+      <div class="sheet p-5 sm:p-6 reveal" aria-label="시험지 예시">
+        <div class="flex items-baseline justify-between mb-4 pb-2" style="border-bottom: 2px solid #26241f;">
+          <p class="font-bold">미적분Ⅰ · 적분</p>
+          <p class="text-xs" style="color:#5d5a52;">D-day 수학 · No. 12</p>
+        </div>
+        <div class="q py-3 flex gap-3">
+          <span class="font-bold">1.</span>
+          <p>곡선 <span class="font-math">y</span> = <span class="font-math">x</span>² − 2<span class="font-math">x</span> 와 <span class="font-math">x</span>축으로 둘러싸인 부분의 넓이는?
+            <span class="block mt-2 text-sm" style="color:#5d5a52;">① 1　② <span class="frac"><span>4</span><span>3</span></span>　③ <span class="frac"><span>5</span><span>3</span></span>　④ 2　⑤ <span class="frac"><span>7</span><span>3</span></span></span>
+          </p>
+        </div>
+        <div class="q py-3 flex gap-3">
+          <span class="font-bold">2.</span>
+          <p>함수 <span class="font-math">f</span>(<span class="font-math">x</span>) = <span class="font-math">x</span>³ − 3<span class="font-math">x</span>² + 2 에 대하여 ∫<sub>0</sub><sup>4</sup> <span class="font-math">f</span>′(<span class="font-math">x</span>) <span class="font-math">dx</span> 의 값을 구하시오.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 요금 -->
+  <section id="premium" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-copper">free &amp; premium</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">문제 풀이는 무료</h2>
+      <p class="text-ink-2 mb-10">오늘의 문제, 단원 연습, 채점과 해설, 오답 복습은 모두 무료로 쓸 수 있어요.</p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">무료</h3>
+          <p class="text-sm text-ink-2 mb-4">광고 포함</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>모든 문제 풀이 · 채점 · 해설</li>
+            <li>시험지 PDF · 인쇄 하루 1장</li>
+            <li>시험지 최대 20문제 · 정답만</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">광고 보고 이용하기</h3>
+          <p class="text-sm text-ink-2 mb-4">보상형 광고 시청</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>광고 1회 = <b>30분 프리미엄</b> + 시험지 1장</li>
+            <li>하루 5회 보면 <b>12시간 프리미엄</b> + 시험지 3장</li>
+            <li>패스 중에는 광고 없음</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal" style="border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-soft);">
+          <h3 class="text-xl font-bold mb-1">프리미엄</h3>
+          <p class="text-sm text-ink-2 mb-4">월간 · 연간 정기구독</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>모든 광고 제거</li>
+            <li>시험지 PDF · 인쇄 무제한</li>
+            <li>정답과 해설 PDF · 한 번에 30문제</li>
+            <li>앞으로 추가되는 프리미엄 기능</li>
+          </ul>
+        </article>
+      </div>
+      <p class="text-sm text-ink-2 mt-6">가격은 앱의 프리미엄 화면과 Play 스토어에 표시됩니다. 구독은 언제든 Play 스토어에서 해지할 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 앱 연동 -->
+  <section id="link" class="py-16 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-copper">works together</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">InkBridge와 함께 쓰면</h2>
+      <p class="text-ink-2 mb-10">같은 휴대폰에 설치되어 있으면 자동으로 연결됩니다.</p>
+
+      <a href="../inkbridge/" class="sketch p-6 reveal flex gap-4 items-start">
+        <img src="../inkbridge/icon.png" alt="" width="56" height="56"
+             class="w-14 h-14 rounded-2xl border-2 shrink-0" style="border-color: var(--ink);">
+        <div class="min-w-0">
+          <h3 class="font-bold text-lg mb-1">InkBridge</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">
+            문제 옆의 펜 버튼을 누르면 그 문제가 붙은 모눈 연습장이 InkBridge에 만들어져 바로 손으로 풀 수 있어요.
+            그날 푼 기록은 InkBridge 플래너에 자동으로 쌓이고, 종이 문제는 InkBridge로 스캔해 종이 문제 노트로 가져올 수 있습니다.
+          </p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-copper">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        D-day 수학은 Google Play로 출시됩니다.<br class="hidden sm:inline">
+        출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.
+      </p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">D-day 수학</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="terms.html" class="underline">이용약관</a></p>
+  </footer>
+
+  <script>
+    // 스크롤하면 살짝 나타나기
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
