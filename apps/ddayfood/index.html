@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-day Food</title>
+  <meta name="description" content="영수증 한 장 찍으면 냉장고 속 식재료와 유통기한, 가계부가 한 번에 정리되는 안드로이드 식재료 관리 앱. 유통기한 알림, 바코드 스캔, 가격 비교, 레시피 추천, 가족 공유까지.">
+  <meta property="og:title" content="D-day Food — 버리는 음식 없이, 냉장고를 D-day로">
+  <meta property="og:description" content="영수증 AI 스캔, 유통기한 알림, 가계부, 장보기 가격 비교, 가족 공유">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 아이콘의 민트색을 포인트로, 알림 주황을 보조로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #2f7f6f; --accent-soft: #d6efe7;
+      --warn: #c2560c; --warn-soft: #fde3cf;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #6fd1bb; --accent-soft: #1d3a33;
+        --warn: #fb923c; --warn-soft: #43281a;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #6fd1bb; --accent-soft: #1d3a33;
+      --warn: #fb923c; --warn-soft: #43281a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .bg-paper-2 { background: var(--paper-2); }
+
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      padding: 0 2px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--card); }
+    .btn-disabled {
+      border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed;
+    }
+
+    /* 냉장고 미리보기 목록 */
+    .food-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px dashed var(--line);
+    }
+    .food-row:last-child { border-bottom: 0; }
+    .dday {
+      margin-left: auto; font-weight: 700; font-size: 13px; padding: 2px 10px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .dday.urgent { background: var(--warn-soft); color: var(--warn); }
+    .dday.ok { background: var(--accent-soft); color: var(--accent); }
+
+    /* 영수증 → 냉장고 흐름 */
+    .receipt {
+      font-family: ui-monospace, 'Courier New', monospace; font-size: 13px; line-height: 1.6;
+      background: var(--card); border: 2px solid var(--ink); border-radius: 6px;
+      padding: 14px 16px;
+      -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100%;
+              mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100%;
+      padding-bottom: 22px;
+    }
+    .receipt .r-row { display: flex; justify-content: space-between; gap: 12px; }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 메뉴 -->
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <div class="hidden sm:flex gap-5 text-sm font-medium">
+        <a href="#features" class="hover:text-accent">기능</a>
+        <a href="#premium" class="hover:text-accent">요금</a>
+        <a href="#privacy" class="hover:text-accent">개인정보</a>
+      </div>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-accent mb-2">냉장고 구석에서 잊힌 우유, 이제 그만</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          버리는 음식 없이,<br>
+          냉장고를 <span class="marker">D-day</span>로
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          장 보고 받은 영수증을 찍으면 산 식재료가 냉장고 목록에 들어가고,
+          쓴 돈은 가계부에 기록됩니다. 유통기한이 다가오면
+          <b style="color: var(--ink);">D-day 알림</b>으로 먼저 알려 주니,
+          잊어버려서 버리는 음식이 줄어듭니다.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#download" class="btn-primary font-bold px-6 py-3 rounded-full">Google Play 출시 예정</a>
+          <a href="#features" class="btn-ghost font-bold px-6 py-3 rounded-full">기능 둘러보기</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0 이상 · 한국어 · English · 日本語 · 简体中文 외 7개 언어</p>
+      </div>
+
+      <div class="flex justify-center">
+        <img src="icon.png" alt="D-day Food 앱 아이콘 — 문이 열린 냉장고 위에 알림 종과 유통기한 달력" width="320" height="320"
+             class="w-56 h-56 sm:w-72 sm:h-72 rounded-[22%] shadow-xl border-2" style="border-color: var(--ink);">
+      </div>
+    </div>
+  </section>
+
+  <!-- 흐름 3단계 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🧾</div>
+        <h3 class="font-bold text-lg mb-1">① 영수증 찍기</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">장 본 영수증을 찍으면 품목과 금액을 읽어 냉장고와 가계부에 한 번에 넣습니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔔</div>
+        <h3 class="font-bold text-lg mb-1">② D-day 알림</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">유통기한이 가까운 식재료부터 보여 주고, 임박하면 알림으로 알려 줍니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🍳</div>
+        <h3 class="font-bold text-lg mb-1">③ 남김없이 먹기</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">있는 재료로 만들 수 있는 요리를 추천받고, 부족한 건 장보기 목록에 담습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 영수증 → 냉장고 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <article class="sketch p-6 sm:p-8 reveal">
+      <p class="font-hand text-2xl text-accent">receipt to fridge</p>
+      <h2 class="font-soft text-2xl sm:text-3xl font-bold mb-3">영수증 한 장이면 <span class="marker">입력 끝</span></h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        AI가 대형마트·편의점 영수증의 품목 이름과 수량, 가격을 읽어 예상 유통기한까지 미리 채워 줍니다.
+        등록 전에 한 번 확인하고 고칠 수 있어요.
+      </p>
+      <div class="grid md:grid-cols-[1fr_auto_1fr] gap-6 items-center">
+        <div class="receipt" aria-label="영수증 예시">
+          <p class="text-center font-bold mb-2">○○마트</p>
+          <div class="r-row"><span>우유 1L</span><span>2,980</span></div>
+          <div class="r-row"><span>시금치 1단</span><span>1,990</span></div>
+          <div class="r-row"><span>사과 4입</span><span>8,900</span></div>
+          <div class="r-row"><span>두부 300g</span><span>1,500</span></div>
+          <div class="r-row font-bold mt-2" style="border-top: 1px dashed var(--line); padding-top: 6px;"><span>합계</span><span>15,370</span></div>
+        </div>
+        <p class="text-center text-3xl text-accent font-bold" aria-hidden="true">→</p>
+        <div class="sketch p-5" aria-label="냉장고 목록 예시">
+          <div class="food-row"><span>🥛</span><span class="font-bold">우유</span><span class="dday urgent">D-2</span></div>
+          <div class="food-row"><span>🥬</span><span class="font-bold">시금치</span><span class="dday urgent">D-3</span></div>
+          <div class="food-row"><span>🧈</span><span class="font-bold">두부</span><span class="dday ok">D-7</span></div>
+          <div class="food-row"><span>🍎</span><span class="font-bold">사과</span><span class="dday ok">D-21</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">features</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-10">이런 걸 할 수 있어요</h2>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🧊 냉장고 관리</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>냉장 · 냉동 · 실온</b> — 보관 장소별로 나눠 보고, 냉장고 칸 배치도 그대로</li>
+            <li><b>유통기한 · 소비기한 D-day</b> — 임박한 식재료부터 한눈에</li>
+            <li><b>알림 · 홈 화면 위젯</b> — 앱을 열지 않아도 오늘 먹어야 할 재료 확인</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📷 빠르게 등록</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>AI 영수증 스캔</b> — 찍거나 갤러리에서 고른 영수증으로 여러 품목을 한 번에</li>
+            <li><b>바코드 스캔</b> — 포장의 바코드로 제품 이름 찾기</li>
+            <li><b>직접 입력</b> — 시장에서 산 채소도 몇 번 터치로</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">💰 가계부와 통계</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>자동 가계부</b> — 영수증 금액이 그대로 식비 기록으로</li>
+            <li><b>낭비 금액</b> — 버린 식재료가 얼마였는지 숫자로 확인</li>
+            <li><b>월별 지출 트렌드</b> — 달마다 식비가 어떻게 바뀌는지 비교</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🛒 장보기와 레시피</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>장보기 목록</b> — 다 떨어진 재료와 정기 구매 품목 관리</li>
+            <li><b>가격 비교</b> — 마켓컬리 · 이마트(SSG) · 네이버쇼핑 가격을 한 화면에</li>
+            <li><b>레시피 추천</b> — 유통기한 임박 재료로 만들 수 있는 요리</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal md:col-span-2">
+          <h3 class="text-xl font-bold mb-4">👨‍👩‍👧 가족과 함께</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>가족 공유</b> — 6자리 초대 코드로 가족을 초대하면 같은 냉장고 목록을 함께 보고 고칩니다. 누가 사 왔는지도 표시돼요.</li>
+            <li><b>기기 간 동기화</b> — Google 계정으로 로그인하면 새 휴대폰으로 식재료 목록을 옮길 수 있습니다.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 요금 -->
+  <section id="premium" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">free &amp; premium</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">기본 기능은 무료</h2>
+      <p class="text-ink-2 mb-10">식재료 관리, 유통기한 알림, 바코드 스캔, 가계부, 장보기는 모두 무료로 쓸 수 있어요.</p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">무료</h3>
+          <p class="text-sm text-ink-2 mb-4">광고 포함</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>식재료 관리 · 알림 · 위젯</li>
+            <li>바코드 스캔 · 가계부 · 장보기</li>
+            <li>AI 영수증 스캔 월 5회</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">광고 보고 이용하기</h3>
+          <p class="text-sm text-ink-2 mb-4">보상형 광고 시청</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>무료 스캔을 다 쓰면</li>
+            <li>광고 1회 = <b>AI 영수증 스캔 1회</b> 추가</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal" style="border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-soft);">
+          <h3 class="text-xl font-bold mb-1">Premium</h3>
+          <p class="text-sm text-ink-2 mb-4">월간 · 연간 정기구독</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>모든 광고 제거</li>
+            <li>AI 영수증 스캔 무제한</li>
+            <li>월별 지출 트렌드</li>
+            <li>가족 공유 · 냉장고 추가</li>
+          </ul>
+        </article>
+      </div>
+      <p class="text-sm text-ink-2 mt-6">가격은 앱의 Premium 화면과 Play 스토어에 표시됩니다. 구독은 해지하기 전까지 자동으로 갱신되며, 언제든 Play 스토어에서 해지할 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 개인정보 -->
+  <section id="privacy" class="py-16 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">your data</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">기록은 내 휴대폰에</h2>
+      <p class="text-ink-2 mb-10 max-w-3xl leading-relaxed">
+        회원가입 없이 바로 쓸 수 있고, 식재료와 가계부 기록은 기본적으로 휴대폰 안에만 저장됩니다.
+        동기화·가족 공유·AI 기능을 쓸 때만 필요한 정보가 서버로 전송돼요.
+      </p>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <a href="privacy.html" class="sketch p-5 reveal block">
+          <h3 class="font-bold text-lg mb-1">개인정보처리방침</h3>
+          <p class="text-sm text-ink-2">어떤 정보가 어디로 가는지</p>
+        </a>
+        <a href="terms.html" class="sketch p-5 reveal block">
+          <h3 class="font-bold text-lg mb-1">이용약관</h3>
+          <p class="text-sm text-ink-2">구독, 유통기한 정보의 한계</p>
+        </a>
+        <a href="delete-account.html" class="sketch p-5 reveal block">
+          <h3 class="font-bold text-lg mb-1">계정 삭제</h3>
+          <p class="text-sm text-ink-2">로그인 계정과 서버 데이터 삭제</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        D-day Food는 Google Play로 출시됩니다.<br class="hidden sm:inline">
+        출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.
+      </p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">D-day Food</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="terms.html" class="underline">이용약관</a> · <a href="delete-account.html" class="underline">계정 삭제</a></p>
+    <p class="mt-4 text-xs max-w-2xl mx-auto px-4 leading-relaxed">
+      제품 정보: 식품의약품안전처 식품안전나라 공공데이터 ·
+      <a href="https://openfoodfacts.org" class="underline" target="_blank" rel="noopener">Open Food Facts</a> (ODbL) ·
+      유통기한 표시는 참고용이며, 섭취 전 제품 포장의 표시와 식품 상태를 꼭 확인하세요.
+    </p>
+  </footer>
+
+  <script>
+    // 스크롤하면 살짝 나타나기
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
