@@ -1,10 +1,8 @@
-// 한국어/English 전환: ?lang=en 또는 #en 이 있으면 영어, 없으면 브라우저 언어로 결정
+// English/한국어 전환: 기본은 영어(Play 스토어 기본 언어), ?lang=ko 또는 #ko 일 때만 한국어
 (function () {
   const params = new URLSearchParams(location.search);
   let lang = params.get('lang') || location.hash.replace('#', '');
-  if (lang !== 'ko' && lang !== 'en') {
-    lang = (navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en';
-  }
+  if (lang !== 'ko' && lang !== 'en') lang = 'en';
 
   document.documentElement.classList.add('js-lang');
 
@@ -18,7 +16,8 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
     });
     const h1 = document.querySelector('article[data-section="' + lang + '"] h1');
-    if (h1) document.title = 'D-day 일본어 ' + h1.textContent;
+    const appName = lang === 'ko' ? 'D-day 일본어 ' : 'D-day Japanese ';
+    if (h1) document.title = appName + h1.textContent;
   }
 
   document.querySelectorAll('.lang button').forEach((btn) => {
