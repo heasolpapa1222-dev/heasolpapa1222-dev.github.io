@@ -184,7 +184,7 @@
         <div class="flex flex-wrap gap-3">
           <a href="https://play.google.com/store/apps/details?id=com.heappor.mathkeyboardlatex" target="_blank" rel="noopener"
              class="btn-primary font-bold px-6 py-3 rounded-full">▶ Google Play에서 설치</a>
-          <a href="https://youtu.be/GQR7Io3z4r0" target="_blank" rel="noopener"
+          <a href="https://youtu.be/bTQKX0-67YE" target="_blank" rel="noopener"
              class="btn-ghost font-bold px-6 py-3 rounded-full">🆕 업데이트 영상 보기</a>
         </div>
         <p class="text-sm text-ink-2 mt-5">Android · 키보드 30개 언어 · 앱 화면 12개 언어</p>
@@ -400,14 +400,18 @@
       <div class="grid md:grid-cols-[1.4fr_1fr] gap-6 items-start">
         <div class="sketch p-3 reveal">
           <div class="relative w-full overflow-hidden rounded-xl" style="aspect-ratio: 16 / 9;">
-            <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube-nocookie.com/embed/GQR7Io3z4r0"
+            <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube-nocookie.com/embed/bTQKX0-67YE"
                     title="MathKeyboard(LaTeX) 업데이트 영상" loading="lazy"
                     allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
           </div>
-          <p class="px-2 pt-3 pb-1 font-bold">🆕 2026. 11. 24. 대규모 업데이트</p>
+          <p class="px-2 pt-3 pb-1 font-bold">🆕 2026. 12. 5. 테마 · 키 소리 · 명령어 버퍼/미리보기 숨김 업데이트</p>
         </div>
 
-        <ul class="sketch p-5 space-y-1 reveal" id="video-list"></ul>
+        <div class="reveal">
+          <ul class="sketch p-5 space-y-1" id="video-list"></ul>
+          <a href="https://www.youtube.com/@%EA%B6%8C%EA%B8%B0%EC%A0%95-v1c" target="_blank" rel="noopener"
+             class="btn-ghost inline-block font-bold px-5 py-2 rounded-full mt-4">📺 유튜브 채널에서 전체 영상 보기</a>
+        </div>
       </div>
     </div>
   </section>
@@ -484,6 +488,7 @@
 
     // ─── 사용법 영상 목록 ───
     const videos = [
+      ['2026. 11. 24. 대규모 업데이트', 'https://youtu.be/GQR7Io3z4r0'],
       ['키보드 등록 방법', 'https://youtu.be/jm-HCOnl520'],
       ['기본 사용 방법', 'https://youtu.be/3VHMRwUImeI'],
       ['응용 사용 방법', 'https://youtu.be/87QICTrfoHg'],
