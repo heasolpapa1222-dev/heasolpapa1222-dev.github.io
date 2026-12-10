@@ -136,6 +136,7 @@
       <div class="hidden sm:flex gap-5 text-sm font-medium">
         <a href="#features" class="hover:text-accent">기능</a>
         <a href="#keyboard" class="hover:text-accent">키보드 연동</a>
+        <a href="#study-apps" class="hover:text-accent">공부 앱 연동</a>
         <a href="#models" class="hover:text-accent">모델 · 기기</a>
         <a href="#notes" class="hover:text-accent">알아 둘 점</a>
       </div>
@@ -270,6 +271,64 @@
         </div>
       </div>
       <p class="text-sm text-ink-2 mt-6">첫 요청은 모델을 올리느라 10~20초 걸리고, 그다음부터는 몇 초면 됩니다.</p>
+    </div>
+  </section>
+
+  <!-- 공부 앱 연동 (D-day 시리즈) -->
+  <section id="study-apps" class="py-16 sm:py-20" style="border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">with study apps</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">D-day 공부 앱과 함께 쓰기</h2>
+      <p class="text-ink-2 mb-10">
+        이 앱이 깔려 있으면 KJ Labs의 D-day 공부 앱들에 AI 버튼이 자동으로 나타납니다.
+        AI는 모두 이 앱이 휴대폰 안에서 처리해서, 문제·단어·사진이 밖으로 나가지 않아요.
+        버튼 옆 ⓘ를 누르면 각 앱에서 사용법을 볼 수 있습니다.
+      </p>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">📐</div>
+          <h3 class="font-bold mb-1"><a href="../ddaymath/" class="underline">D-day 수학</a> · D-day 과학</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">채점 후 해설 아래 <b>AI 선생님</b>. "내 답이 왜 틀렸는지" 묻기, 해설에 이어서 질문하기.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🔤</div>
+          <h3 class="font-bold mb-1">D-day 영어</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">단어 카드를 뒤집으면 <b>AI 예문</b>과 해석, 자주 쓰는 표현. 퀴즈에서 틀리면 이유 설명.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🗾</div>
+          <h3 class="font-bold mb-1"><a href="../ddayjapanese/" class="underline">D-day 일본어</a></h3>
+          <p class="text-sm text-ink-2 leading-relaxed">단어 카드에서 <b>AI 예문</b>과 읽는 법·해석. 퀴즈에서 틀리면 이유 설명.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🈶</div>
+          <h3 class="font-bold mb-1"><a href="../ddayhanja/" class="underline">D-day 한자</a></h3>
+          <p class="text-sm text-ink-2 leading-relaxed">같은 한자를 쓰는 <b>관련 단어</b>와 한국어 예문. 퀴즈에서 틀리면 글자 뜻으로 차이 설명.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <div class="text-2xl mb-2">🍜</div>
+          <h3 class="font-bold mb-1">D-day Trip_Japanese</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">메뉴판·간판 사진을 <b>인터넷 없이, 횟수 제한 없이</b> 일본어·발음·뜻으로. 데이터가 없는 해외에서도.</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 mt-6">
+        <div class="sketch-soft p-5">
+          <h3 class="font-bold mb-2">필요한 모델</h3>
+          <ul class="text-sm text-ink-2 leading-relaxed space-y-1">
+            <li>수학 · 과학 · 영어 · 일본어 · 한자: <b>Gemma 4 E2B</b></li>
+            <li>Trip_Japanese 사진 분석: 이미지 모델 (<b>Engine v3</b> 또는 <b>LFM2.5-VL</b>, 아래 표 참고)</li>
+          </ul>
+        </div>
+        <div class="sketch-soft p-5">
+          <h3 class="font-bold mb-2">알아 둘 점</h3>
+          <ul class="text-sm text-ink-2 leading-relaxed space-y-1">
+            <li>이 앱이 없거나 모델이 없으면 AI 버튼은 나타나지 않고, 공부 앱의 다른 기능은 그대로 쓸 수 있어요.</li>
+            <li>Trip_Japanese의 기기 AI 분석은 간단 번역만 하고, 재료·알레르기·가격은 표시하지 않습니다.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
