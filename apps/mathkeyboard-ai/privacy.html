@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathKeyboard(LaTeX) AI 개인정보처리방침</title>
+  <meta name="description" content="MathKeyboard(LaTeX) AI 개인정보처리방침 (Privacy Policy)">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <header class="top">
+    <nav>
+      <a href="../../" class="back">← KJ Labs</a>
+      <div class="lang" role="group" aria-label="언어 / Language">
+        <button type="button" data-lang="ko">한국어</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===================== 한국어 ===================== -->
+    <article lang="ko" data-section="ko">
+      <p class="kicker">MathKeyboard(LaTeX) AI</p>
+      <h1>개인정보처리방침</h1>
+      <p class="meta">시행일: 2026년 12월 10일</p>
+
+      <div class="summary">
+        <strong>한눈에 보기</strong>
+        <ul>
+          <li>MathKeyboard(LaTeX) AI는 회원가입이 없고, 이름·이메일·전화번호 같은 개인정보를 받지 않습니다.</li>
+          <li>질문, 사진, 풀이와 대화 내용은 모두 <b>휴대폰 안의 AI 모델</b>이 처리하며 KJ Labs 서버로 전송되지 않습니다.</li>
+          <li>광고와 사용 분석 도구를 넣지 않았습니다.</li>
+          <li>인터넷은 사용자가 <b>AI 모델을 내려받을 때</b>(Hugging Face)와 사용자가 직접 <b>로컬 API 서버</b>를 켰을 때만 사용합니다. (아래 4번, 5번)</li>
+        </ul>
+      </div>
+
+      <p>KJ Labs(이하 "개발자")는 MathKeyboard(LaTeX) AI 앱(이하 "앱") 사용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지킵니다. 이 방침은 앱이 어떤 정보를 어떻게 다루는지 설명합니다.</p>
+
+      <h2>1. 처리하는 정보</h2>
+      <p>개발자는 사용자를 식별할 수 있는 개인정보를 직접 수집하거나 서버에 보관하지 않습니다. 앱 기능을 위해 다음 정보가 <b>사용자 기기 안에서만</b> 만들어지고 처리됩니다.</p>
+      <table>
+        <thead><tr><th>정보</th><th>쓰는 곳</th></tr></thead>
+        <tbody>
+          <tr><td>입력한 질문, AI의 답변과 풀이, 최근 입력 기록</td><td>AI 대화, 수학 풀이, 이전 입력 다시 불러오기</td></tr>
+          <tr><td>카메라로 찍거나 갤러리에서 고른 이미지</td><td>사진 속 수식·문제 인식(OCR)과 풀이</td></tr>
+          <tr><td>내려받거나 USB 저장장치에서 복사한 AI 모델 파일</td><td>휴대폰 안에서 AI 실행</td></tr>
+          <tr><td>선택한 모델, 화면 설정 등 앱 설정</td><td>다음 실행 때 같은 설정 유지</td></tr>
+          <tr><td>Hugging Face 액세스 토큰 (사용자가 직접 입력한 경우에만)</td><td>로그인이 필요한 모델 내려받기</td></tr>
+          <tr><td>연동 앱에서 받은 이미지·질문 (아래 6번)</td><td>키보드에서 쓰는 AI 기능 처리</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. 사용하는 권한</h2>
+      <ul>
+        <li><b>카메라</b>: 수식이나 문제를 찍어 인식합니다. 촬영한 이미지는 기기 안에만 저장되며, 처리가 끝난 임시 파일은 앱 캐시에 남습니다.</li>
+        <li><b>사진·파일 선택</b>: 사용자가 직접 고른 이미지나 모델 파일에만 접근합니다. 갤러리 전체나 저장소 전체를 읽는 권한은 요청하지 않습니다.</li>
+        <li><b>인터넷</b>: AI 모델 내려받기와 로컬 API 서버에만 사용합니다. 질문이나 사진을 외부 서버로 보내는 데 쓰지 않습니다.</li>
+        <li><b>알림, 포그라운드 서비스</b>: 모델을 내려받는 중이거나 로컬 API 서버가 켜져 있을 때 상단바에 진행 상태를 표시하고, 앱이 화면 밖에 있어도 작업이 끊기지 않게 합니다.</li>
+        <li><b>화면 꺼짐 방지(WAKE_LOCK)</b>: 수 GB 크기의 모델 복사나 AI 처리 중 휴대폰이 잠들어 작업이 멈추지 않도록 합니다.</li>
+        <li><b>USB 연결</b>: 사용자가 USB 저장장치나 기기를 연결했을 때 모델 파일을 복사하거나 연결된 장치와 통신합니다.</li>
+      </ul>
+      <p>카메라와 알림 권한은 해당 기능을 쓸 때만 요청하며, 휴대폰 설정에서 언제든 끌 수 있습니다. 권한을 끄면 그 기능만 쓸 수 없고 나머지 기능은 그대로 쓸 수 있습니다.</p>
+
+      <h2>3. 기기 안 AI 처리와 외부 라이브러리</h2>
+      <p>질문에 대한 답변, 수학 풀이, 사진 속 수식 인식은 휴대폰에 저장된 AI 모델이 <b>기기 안에서</b> 처리합니다. 사용자의 질문, 이미지, 답변은 개발자나 다른 회사의 AI 서버로 전송되지 않습니다.</p>
+      <p>사진 속 글자 인식에는 Google의 ML Kit를 함께 사용하며, 이 처리도 기기 안에서 이루어집니다. 다만 ML Kit는 Google 정책에 따라 기능 개선과 오류 해결을 위해 기능의 사용 빈도·성능 같은 진단 정보를 Google에 보낼 수 있습니다. 이 정보에는 사용자의 이미지나 인식된 글자가 포함되지 않습니다. 자세한 내용은 <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener">ML Kit 이용약관</a>과 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>을 확인해 주세요.</p>
+
+      <h2>4. AI 모델 내려받기 (Hugging Face)</h2>
+      <p>AI 모델 파일은 앱에 들어 있지 않고, 사용자가 <b>모델 받기</b>를 누르면 Hugging Face(huggingface.co)에서 내려받습니다. 이때 일반적인 인터넷 접속과 마찬가지로 사용자의 IP 주소와 요청 정보(내려받는 파일 이름 등)가 Hugging Face에 전달됩니다.</p>
+      <ul>
+        <li>질문, 사진, 대화 내용은 이 과정에서 전송되지 않습니다.</li>
+        <li>Hugging Face 액세스 토큰을 입력한 경우, 토큰은 해당 모델을 내려받는 요청에만 쓰이며 개발자에게 전송되지 않습니다.</li>
+        <li>Hugging Face의 정보 처리 방식은 <a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face 개인정보처리방침</a>을 따릅니다.</li>
+      </ul>
+      <p>USB 저장장치에서 모델을 복사해 쓰는 경우에는 인터넷을 전혀 사용하지 않습니다.</p>
+
+      <h2>5. 로컬 API 서버 (선택 기능)</h2>
+      <p>앱에는 휴대폰의 AI를 다른 프로그램에서 쓸 수 있게 하는 <b>로컬 API 서버</b> 기능이 있습니다. 이 기능은 <b>사용자가 직접 켰을 때만</b> 동작하며, 켜져 있는 동안 상단바에 알림이 표시됩니다.</p>
+      <ul>
+        <li>서버가 켜져 있으면 같은 휴대폰의 다른 앱이나, <b>같은 Wi-Fi 네트워크에 연결된 다른 기기</b>가 이 휴대폰의 AI에 질문을 보내고 답변을 받을 수 있습니다.</li>
+        <li>요청은 이 휴대폰 안에서 처리되며, 그 내용은 개발자에게 전송되거나 보관되지 않습니다.</li>
+        <li>서버 통신은 암호화되지 않은 연결(HTTP)을 사용합니다. 카페·학교 같은 공용 Wi-Fi에서는 켜지 말고, 쓰지 않을 때는 꺼 두세요.</li>
+      </ul>
+
+      <h2>6. 연동 앱과 주고받는 정보</h2>
+      <p>같은 휴대폰에 KJ Labs의 MathKeyboard(LaTeX) 키보드가 설치되어 있으면, 키보드에서 AI 기능을 쓸 때 다음 정보가 <b>기기 안에서 앱끼리 직접</b> 전달됩니다. 인터넷을 거치지 않으며, KJ Labs가 서명한 앱끼리만 주고받을 수 있도록 서명 권한으로 보호됩니다.</p>
+      <ul>
+        <li>MathKeyboard(LaTeX) → 이 앱: 사용자가 AI 기능을 실행했을 때의 수식 이미지, 문제 글, 질문, 이전 질문과 답변</li>
+        <li>이 앱 → MathKeyboard(LaTeX): 인식한 수식(LaTeX), 풀이, 답변</li>
+      </ul>
+
+      <h2>7. 제3자 제공 및 처리 위탁</h2>
+      <p>개발자는 사용자 정보를 직접 수집하지 않으므로 제3자에게 제공하거나 처리를 위탁하지 않습니다. 앱에는 광고 SDK나 사용 분석 도구가 들어 있지 않습니다. 다만 4번에서 설명한 대로, 사용자가 모델을 내려받을 때 Hugging Face가 접속 정보를 처리합니다.</p>
+
+      <h2>8. 보관 기간과 삭제</h2>
+      <ul>
+        <li>대화 내용, 입력 기록, 이미지, 모델 파일은 사용자가 앱에서 지우거나 앱을 삭제할 때까지 기기 안에 보관됩니다.</li>
+        <li>앱을 삭제하면 앱 안의 모든 정보와 내려받은 모델 파일이 함께 지워지며 개발자는 이를 되살릴 수 없습니다.</li>
+        <li>휴대폰 설정에서 Android 백업이 켜져 있으면, Android 시스템이 앱 설정 등 일부 데이터를 사용자 본인의 Google 계정에 백업할 수 있습니다. 이 백업은 Google이 관리하며 개발자는 접근할 수 없습니다.</li>
+      </ul>
+
+      <h2>9. 사용자의 권리</h2>
+      <p>모든 정보는 사용자 기기에 있으므로 사용자가 앱 안에서 직접 보고 지울 수 있습니다. 휴대폰의 <b>설정 → 애플리케이션 → MathKeyboard(LaTeX) AI → 저장공간</b>에서 데이터와 캐시를 한 번에 지울 수도 있습니다. 개인정보와 관련해 궁금한 점이나 요청이 있으면 아래 연락처로 문의해 주세요.</p>
+
+      <h2>10. 만 14세 미만 아동</h2>
+      <p>개발자는 아동을 포함한 어떤 사용자의 개인정보도 직접 수집하지 않습니다. 앱에는 광고가 없으며, 보호자는 자녀의 기기에서 앱 기록을 직접 확인하고 지울 수 있습니다.</p>
+
+      <h2>11. 안전성 확보 조치</h2>
+      <p>정보는 Android가 앱마다 분리해 주는 저장 공간에 보관되어 다른 앱이 읽을 수 없습니다. 연동 앱과의 통신은 서명 권한으로 보호되어 KJ Labs가 서명한 앱만 사용할 수 있습니다. 모델 내려받기는 암호화된 연결(HTTPS)로 이루어집니다.</p>
+
+      <h2>12. 방침의 변경</h2>
+      <p>앱 기능이 바뀌어 이 방침을 고쳐야 할 때는 이 페이지에 변경 내용과 시행일을 미리 알립니다. 특히 수집하는 정보나 전달받는 곳이 늘어나는 등 중요한 변경은 시행 7일 전에 앱 또는 이 페이지에 공지합니다.</p>
+
+      <h2>13. 개인정보 보호책임자 및 문의</h2>
+      <ul class="plain">
+        <li>개발자: KJ Labs</li>
+        <li>이메일: <a href="mailto:kjlabs.app@gmail.com">kjlabs.app@gmail.com</a></li>
+      </ul>
+      <p class="small">개인정보 침해에 대한 신고나 상담이 필요하면 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118), 개인정보분쟁조정위원회(www.kopico.go.kr, 1833-6972)에 문의할 수 있습니다.</p>
+    </article>
+
+    <!-- ===================== English ===================== -->
+    <article lang="en" data-section="en">
+      <p class="kicker">MathKeyboard(LaTeX) AI</p>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Effective date: December 10, 2026</p>
+
+      <div class="summary">
+        <strong>At a glance</strong>
+        <ul>
+          <li>MathKeyboard(LaTeX) AI has no sign-up and never asks for your name, email, or phone number.</li>
+          <li>Your questions, photos, solutions, and conversations are all processed by <b>AI models on your phone</b> and are never sent to KJ Labs servers.</li>
+          <li>The App contains no ads and no usage analytics.</li>
+          <li>The App uses the internet only when you <b>download an AI model</b> (Hugging Face) or turn on the <b>local API server</b> yourself. (Sections 4 and 5)</li>
+        </ul>
+      </div>
+
+      <p>KJ Labs ("we") respects the privacy of MathKeyboard(LaTeX) AI (the "App") users. This policy explains what information the App handles and how.</p>
+
+      <h2>1. Information the App handles</h2>
+      <p>We do not collect or store on any server information that identifies you. To provide its features, the App creates and processes the following <b>only on your device</b>:</p>
+      <table>
+        <thead><tr><th>Information</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Questions you type, AI answers and solutions, recent input history</td><td>AI chat, math solutions, recalling previous inputs</td></tr>
+          <tr><td>Images you take with the camera or pick from your gallery</td><td>Recognizing formulas and problems in photos (OCR) and solving them</td></tr>
+          <tr><td>AI model files you download or copy from USB storage</td><td>Running AI on your phone</td></tr>
+          <tr><td>App settings such as the selected model and display options</td><td>Keeping your settings next time</td></tr>
+          <tr><td>Hugging Face access token (only if you enter one)</td><td>Downloading models that require sign-in</td></tr>
+          <tr><td>Images and questions from linked apps (Section 6)</td><td>Handling AI features used from the keyboard</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Permissions</h2>
+      <ul>
+        <li><b>Camera</b>: To photograph formulas or problems for recognition. Captured images stay on your device, and temporary files remain in the App's cache.</li>
+        <li><b>Photo and file picker</b>: The App only accesses the images or model files you choose. It does not request access to your whole gallery or storage.</li>
+        <li><b>Internet</b>: Used only to download AI models and for the local API server. Never used to send your questions or photos to an outside server.</li>
+        <li><b>Notifications and foreground service</b>: To show progress in the status bar while a model downloads or the local API server is running, and to keep that work going when the App is in the background.</li>
+        <li><b>Keep awake (WAKE_LOCK)</b>: To keep your phone from sleeping and stopping work while copying multi-GB model files or running AI.</li>
+        <li><b>USB</b>: To copy model files from, or communicate with, a USB storage device or other device you connect.</li>
+      </ul>
+      <p>Camera and notification permissions are requested only when you use the related feature, and you can turn them off at any time in your phone's settings. Turning one off only disables that feature.</p>
+
+      <h2>3. On-device AI and third-party libraries</h2>
+      <p>Answers, math solutions, and formula recognition are processed <b>on your device</b> by AI models stored on your phone. Your questions, images, and answers are never sent to our servers or to any other company's AI servers.</p>
+      <p>The App also uses Google ML Kit to recognize text in photos, and this processing also happens on your device. Under Google's policies, ML Kit may send Google diagnostic information such as feature usage and performance to improve the service and fix bugs. This does not include your images or recognized text. See the <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener">ML Kit Terms</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for details.</p>
+
+      <h2>4. Downloading AI models (Hugging Face)</h2>
+      <p>AI model files are not bundled with the App. When you tap <b>Download model</b>, the App downloads them from Hugging Face (huggingface.co). As with any internet connection, your IP address and request details (such as the file name being downloaded) are sent to Hugging Face.</p>
+      <ul>
+        <li>Your questions, photos, and conversations are never sent in this process.</li>
+        <li>If you enter a Hugging Face access token, it is used only for the request that downloads that model and is never sent to us.</li>
+        <li>Hugging Face handles this information under the <a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face Privacy Policy</a>.</li>
+      </ul>
+      <p>If you copy a model from USB storage instead, the App does not use the internet at all.</p>
+
+      <h2>5. Local API server (optional)</h2>
+      <p>The App includes a <b>local API server</b> that lets other programs use the AI on your phone. It runs <b>only when you turn it on</b>, and a notification is shown in the status bar while it is running.</p>
+      <ul>
+        <li>While the server is on, other apps on the same phone, or <b>other devices on the same Wi-Fi network</b>, can send questions to the AI on your phone and receive answers.</li>
+        <li>Requests are processed on your phone, and their content is never sent to or stored by us.</li>
+        <li>The server uses an unencrypted connection (HTTP). Do not turn it on over public Wi-Fi such as in cafés or schools, and turn it off when you are not using it.</li>
+      </ul>
+
+      <h2>6. Information shared with linked apps</h2>
+      <p>If the KJ Labs MathKeyboard (LaTeX) keyboard is installed on the same phone, the following information is passed <b>directly between apps on your device</b> when you use AI features from the keyboard. It never goes over the internet, and a signature permission ensures only apps signed by KJ Labs can exchange it.</p>
+      <ul>
+        <li>MathKeyboard (LaTeX) → this App: formula images, problem text, questions, and previous questions and answers when you run an AI feature</li>
+        <li>This App → MathKeyboard (LaTeX): recognized formulas (LaTeX), solutions, and answers</li>
+      </ul>
+
+      <h2>7. Sharing with third parties</h2>
+      <p>We do not collect your information directly, so we do not share it with or entrust it to third parties. The App contains no advertising SDKs or usage analytics. However, as described in Section 4, Hugging Face processes connection information when you download a model.</p>
+
+      <h2>8. Retention and deletion</h2>
+      <ul>
+        <li>Conversations, input history, images, and model files stay on your device until you delete them in the App or uninstall the App.</li>
+        <li>Uninstalling the App deletes all of its data, including downloaded model files, and we cannot recover them.</li>
+        <li>If Android backup is turned on in your phone's settings, Android may back up some App data, such as settings, to your own Google account. That backup is managed by Google, and we cannot access it.</li>
+      </ul>
+
+      <h2>9. Your rights</h2>
+      <p>All information is on your device, so you can view and delete it directly in the App. You can also clear all data and cache at once in <b>Settings → Apps → MathKeyboard(LaTeX) AI → Storage</b>. If you have questions or requests about your privacy, contact us below.</p>
+
+      <h2>10. Children</h2>
+      <p>We do not directly collect personal information from anyone, including children. The App has no ads, and parents can review and delete App records directly on their child's device.</p>
+
+      <h2>11. Security</h2>
+      <p>Information is kept in app-private storage that Android isolates from other apps. Communication with linked apps is protected by a signature permission, so only apps signed by KJ Labs can use it. Model downloads use encrypted (HTTPS) connections.</p>
+
+      <h2>12. Changes to this policy</h2>
+      <p>If App features change and this policy needs to be updated, we will post the changes and the effective date on this page in advance. For significant changes, such as collecting more information or sharing it with new recipients, we will give notice in the App or on this page at least 7 days before they take effect.</p>
+
+      <h2>13. Contact</h2>
+      <ul class="plain">
+        <li>Developer: KJ Labs</li>
+        <li>Email: <a href="mailto:kjlabs.app@gmail.com">kjlabs.app@gmail.com</a></li>
+      </ul>
+      <p class="small">If this policy differs between languages, the Korean version prevails.</p>
+    </article>
+  </main>
+
+  <footer>
+    <p><a href="privacy.html">개인정보처리방침 · Privacy</a></p>
+    <p>© 2026 KJ Labs</p>
+  </footer>
+
+  <script src="legal.js"></script>
+</body>
+</html>
