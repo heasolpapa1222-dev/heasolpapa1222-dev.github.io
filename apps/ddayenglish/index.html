@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-day 영어</title>
+  <meta name="description" content="목표 날짜에 맞춰 하루 공부량을 정해 주고, 망각 곡선 복습·깜빡이 학습·어원·발음 듣기·퀴즈·손글씨 쓰기·테스트지 인쇄로 초등부터 수능·TOEIC·TOEFL 단어까지 익히는 안드로이드 영어 단어 학습 앱.">
+  <meta property="og:title" content="D-day 영어 — 목표일까지 계획대로 끝내는 영어 단어">
+  <meta property="og:description" content="D-Day 학습 계획, 망각 곡선 복습, 깜빡이 학습, 어원으로 외우기, 테스트지 PDF까지">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 아이콘의 파랑을 포인트로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #2f6fe0; --accent-soft: #dbe8fd;
+      --accent-2: #e8603c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #8db7ff; --accent-soft: #1f2d48;
+        --accent-2: #f39a7f;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #8db7ff; --accent-soft: #1f2d48;
+      --accent-2: #f39a7f;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .text-accent-2 { color: var(--accent-2); }
+    .bg-paper-2 { background: var(--paper-2); }
+
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      padding: 0 2px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--card); }
+    .btn-disabled {
+      border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed;
+    }
+
+    /* 단어 카드 미리보기 */
+    .word-card { text-align: center; }
+    .word-card .word { font-size: 40px; line-height: 1.1; }
+    .root-part { color: var(--accent-2); }
+
+    /* 레벨 */
+    .levels { display: flex; flex-wrap: wrap; gap: 8px; }
+    .level {
+      font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 10px;
+      border: 2px solid var(--ink); background: var(--card);
+    }
+    .level.school { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .level small { font-weight: 500; opacity: .75; margin-left: 4px; }
+
+    /* 망각 곡선 복습 타임라인 */
+    .curve { display: flex; align-items: flex-start; gap: 0; }
+    .curve-step { flex: 1; text-align: center; position: relative; min-width: 0; }
+    .curve-step::before {
+      content: ""; position: absolute; top: 19px; left: 0; right: 0; height: 2px; background: var(--line);
+    }
+    .curve-step:first-child::before { left: 50%; }
+    .curve-step:last-child::before { right: 50%; }
+    .curve-dot {
+      position: relative; z-index: 1; width: 40px; height: 40px; margin: 0 auto 8px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; background: var(--card); border: 2px solid var(--ink);
+    }
+    .curve-step:first-child .curve-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* 깜빡이 카드 */
+    .flash-stack { position: relative; height: 150px; }
+    .flash-card {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--card); border: 2px solid var(--ink); border-radius: 16px;
+    }
+    .flash-card.back1 { transform: translate(10px, 10px) rotate(3deg); opacity: .55; }
+    .flash-card.back2 { transform: translate(20px, 20px) rotate(6deg); opacity: .3; }
+    .flash-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; width: 70%; margin-top: 12px; }
+    .flash-bar span { display: block; height: 100%; width: 45%; background: var(--accent); }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 메뉴 -->
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <div class="hidden sm:flex gap-5 text-sm font-medium">
+        <a href="#features" class="hover:text-accent">기능</a>
+        <a href="#premium" class="hover:text-accent">요금</a>
+        <a href="#ai" class="hover:text-accent">AI 도우미</a>
+        <a href="#link" class="hover:text-accent">앱 연동</a>
+      </div>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-accent mb-2">시험 날짜가 정해졌다면</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          D-Day까지,<br>
+          <span class="marker">계획대로</span> 끝내는 영어 단어
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          레벨과 목표 날짜만 정하면, D-day 영어가 남은 날에 맞춰
+          하루에 외울 단어를 나눠 줍니다. 배운 단어는 잊어버릴 때쯤
+          <b style="color: var(--ink);">자동으로 복습</b>에 다시 나오고,
+          깜빡이 학습과 어원, 발음 듣기, 퀴즈, 인쇄용 테스트지로 확실하게 다집니다.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#download" class="btn-primary font-bold px-6 py-3 rounded-full">Google Play 출시 예정</a>
+          <a href="#features" class="btn-ghost font-bold px-6 py-3 rounded-full">기능 둘러보기</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0 이상 · 한국어 · English · 简体中文 · 繁體中文</p>
+      </div>
+
+      <div class="flex justify-center">
+        <img src="icon.png" alt="D-day 영어 앱 아이콘 — 파란 바탕에 A·B가 적힌 펼친 책과 D-30 표시" width="320" height="320"
+             class="w-56 h-56 sm:w-72 sm:h-72 rounded-[22%] shadow-xl border-2" style="border-color: var(--ink);">
+      </div>
+    </div>
+  </section>
+
+  <!-- 흐름 3단계 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🎯</div>
+        <h3 class="font-bold text-lg mb-1">① 목표 정하기</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">레벨과 목표 날짜를 고르면 하루 학습량이 자동으로 정해집니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">⚡</div>
+        <h3 class="font-bold text-lg mb-1">② 짧게, 자주 보기</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">카드가 몇 초마다 저절로 넘어가는 깜빡이로 오늘의 단어를 여러 번 만납니다.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔁</div>
+        <h3 class="font-bold text-lg mb-1">③ 잊기 전에 복습</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">망각 곡선에 맞춰 복습할 단어가 알아서 다시 나옵니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 레벨 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <article class="sketch p-6 sm:p-8 reveal">
+      <div class="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+        <div>
+          <p class="font-hand text-2xl text-accent">from school to TOEFL</p>
+          <h2 class="font-soft text-2xl sm:text-3xl font-bold mb-3">초등 단어부터 <span class="marker">TOEIC·TOEFL</span>까지</h2>
+          <p class="text-ink-2 leading-relaxed mb-6">
+            학교 과정(초등·중학·수능)과 공인 시험(TOEIC·TOEFL)으로 나눠,
+            주제별로 묶은 약 7,500개 단어를 담았습니다.
+            단어마다 품사, 뜻, 예문과 해석이 함께 나옵니다.
+          </p>
+          <div class="levels" role="list" aria-label="학습 레벨">
+            <span class="level school" role="listitem">초등<small>약 900</small></span>
+            <span class="level school" role="listitem">중학<small>약 1,200</small></span>
+            <span class="level school" role="listitem">수능<small>약 2,300</small></span>
+            <span class="level" role="listitem">TOEIC<small>약 1,600</small></span>
+            <span class="level" role="listitem">TOEFL<small>약 1,500</small></span>
+          </div>
+        </div>
+        <div class="sketch p-6 word-card" aria-label="단어 카드 예시">
+          <p class="text-sm text-ink-2 mb-1">v. · 수능</p>
+          <p class="word font-bold mb-2"><span class="root-part">in</span><span class="text-accent">spect</span></p>
+          <p class="font-bold">검사하다, 점검하다</p>
+          <p class="text-xs text-ink-2 mt-2">어원 in-(안으로) + spect(보다)</p>
+          <p class="text-sm text-accent mt-3">🔊 발음 듣기</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 망각 곡선 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <article class="sketch p-6 sm:p-8 reveal">
+      <p class="font-hand text-2xl text-accent">spaced repetition</p>
+      <h2 class="font-soft text-2xl sm:text-3xl font-bold mb-3">한 번 배운 단어는 <span class="marker">다섯 번</span> 다시 만납니다</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        에빙하우스의 망각 곡선에 따라, 배운 날로부터 1일·3일·7일·14일·30일 뒤에 복습이 잡힙니다.
+        홈 화면에서 오늘 복습할 단어를 바로 확인할 수 있어요.
+      </p>
+      <div class="curve" role="list" aria-label="복습 간격">
+        <div class="curve-step" role="listitem"><div class="curve-dot">A</div><p class="text-xs sm:text-sm font-bold">학습</p></div>
+        <div class="curve-step" role="listitem"><div class="curve-dot">1</div><p class="text-xs sm:text-sm text-ink-2">1일 뒤</p></div>
+        <div class="curve-step" role="listitem"><div class="curve-dot">3</div><p class="text-xs sm:text-sm text-ink-2">3일 뒤</p></div>
+        <div class="curve-step" role="listitem"><div class="curve-dot">7</div><p class="text-xs sm:text-sm text-ink-2">7일 뒤</p></div>
+        <div class="curve-step" role="listitem"><div class="curve-dot">14</div><p class="text-xs sm:text-sm text-ink-2">14일 뒤</p></div>
+        <div class="curve-step" role="listitem"><div class="curve-dot">30</div><p class="text-xs sm:text-sm text-ink-2">30일 뒤</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 깜빡이 + 어원 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid md:grid-cols-2 gap-6">
+      <article class="sketch p-6 sm:p-8 reveal">
+        <p class="font-hand text-2xl text-accent">flash cards</p>
+        <h2 class="font-soft text-2xl font-bold mb-3">30초 한 번보다 <span class="marker">3초 열 번</span></h2>
+        <p class="text-ink-2 leading-relaxed mb-6">
+          깜빡이 학습은 카드가 몇 초마다 저절로 넘어가고, 보이는 대로 <b style="color: var(--ink);">알아요 / 몰라요</b>만 누르면 됩니다.
+          모르는 단어는 몇 장 뒤에 다시, 헷갈린 단어는 내일 다시 나와요.
+          <b style="color: var(--ink);">뜻 → 단어</b> 방향으로 바꾸면 첫 글자와 글자 수 힌트로 떠올려 보는 연습도 됩니다.
+        </p>
+        <div class="flash-stack" aria-label="깜빡이 카드 예시">
+          <div class="flash-card back2"></div>
+          <div class="flash-card back1"></div>
+          <div class="flash-card">
+            <p class="text-3xl font-bold">recover</p>
+            <p class="text-sm text-ink-2 mt-1">v. 회복하다</p>
+            <div class="flash-bar"><span></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="sketch p-6 sm:p-8 reveal">
+        <p class="font-hand text-2xl text-accent">word roots</p>
+        <h2 class="font-soft text-2xl font-bold mb-3"><span class="marker">어원</span>으로 묶어 외우기</h2>
+        <p class="text-ink-2 leading-relaxed mb-6">
+          접두사·어근·접미사 151개로 단어 1,000여 개를 묶었습니다.
+          <b style="color: var(--ink);">spect(보다)</b> 하나를 알면 inspect, respect, suspect가 함께 외워져요.
+          단어 카드 뒷면에도 어원 풀이와 같은 어근 단어가 나옵니다.
+        </p>
+        <ul class="space-y-2 text-[15px]">
+          <li><span class="chip">접두사</span> <b>re-</b> 다시 → return, review, recycle</li>
+          <li><span class="chip">어근</span> <b>spect</b> 보다 → inspect, respect, suspect</li>
+          <li><span class="chip">접미사</span> <b>-able</b> ~할 수 있는 → readable, portable</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">features</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-10">이런 걸 할 수 있어요</h2>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📅 D-Day 학습 계획</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>레벨별</b> — 초등·중학·수능, TOEIC·TOEFL 단어</li>
+            <li><b>하루 학습량 자동 배분</b> — 남은 날짜에 맞춰 매일 외울 단어를 나눠 줍니다</li>
+            <li><b>오늘의 학습 깜빡이</b> — 오늘 새 단어와 복습을 깜빡이로 한 번에</li>
+            <li><b>학습법 안내</b> — 하루 20분 추천 루틴과 효율적으로 외우는 방법</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">✍️ 쓰면서 외우기</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>영어 4선 쓰기 연습</b> — 연한 가이드를 따라 단어를 써 봅니다</li>
+            <li><b>필기 인식</b> — 화면에 단어를 손으로 쓰면 알아보고 뜻과 발음, 비슷한 단어를 찾아 줍니다</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🔊 듣고 풀어 보기</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>영어 발음 듣기</b> — 단어와 예문을 버튼 하나로 바로 들어 보기</li>
+            <li><b>4가지 퀴즈</b> — 단어→뜻, 뜻→단어, 듣고 단어 고르기, 철자 맞히기</li>
+            <li><b>이어서 풀기</b> — 풀던 퀴즈를 나중에 그대로 이어서</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🖨️ 인쇄해서 시험 보기</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li><b>학습 테스트지</b> — 공부한 단어로 철자 채우기·뜻 쓰기·영어 쓰기·혼합 시험지를 만들고, 정답지도 따로 붙입니다</li>
+            <li><b>쓰기 워크시트</b> — 영어 4선에 따라 쓰는 A4 연습지 PDF</li>
+            <li><b>저장 · 공유</b> — 다운로드 폴더에 저장하거나 바로 인쇄 · 공유</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 요금 -->
+  <section id="premium" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">free &amp; premium</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">기본 기능은 무료</h2>
+      <p class="text-ink-2 mb-10">학습 계획, 복습, 깜빡이, 어원, 발음 듣기, 퀴즈, 손글씨 쓰기는 모두 무료로 쓸 수 있어요.</p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">무료</h3>
+          <p class="text-sm text-ink-2 mb-4">광고 포함</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>모든 학습 · 복습 · 퀴즈 기능</li>
+            <li>PDF 하루 1장</li>
+            <li>테스트지 최대 20문제</li>
+            <li>AI 도우미 하루 3번 맛보기</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-1">광고 보고 이용하기</h3>
+          <p class="text-sm text-ink-2 mb-4">보상형 광고 시청</p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>광고 1회 = <b>30분 프리미엄</b> + PDF 1장</li>
+            <li>하루 5회 보면 <b>12시간 프리미엄</b></li>
+            <li>패스 중에는 광고 없음</li>
+          </ul>
+        </article>
+        <article class="sketch p-6 reveal" style="border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-soft);">
+          <h3 class="text-xl font-bold mb-1">프리미엄</h3>
+          <p class="text-sm text-ink-2 mb-4">월간 · 연간 정기구독 <span class="chip">연간 7일 무료 체험</span></p>
+          <ul class="space-y-2 text-[15px] leading-relaxed">
+            <li>모든 광고 제거</li>
+            <li>테스트지 · 워크시트 PDF 무제한</li>
+            <li>정답지 포함 · 문제 수 제한 없음</li>
+            <li>AI 도우미 무제한</li>
+            <li>앞으로 추가되는 프리미엄 기능</li>
+          </ul>
+        </article>
+      </div>
+      <p class="text-sm text-ink-2 mt-6">가격은 앱의 프리미엄 화면과 Play 스토어에 표시됩니다. 구독은 해지하기 전까지 자동으로 갱신되며, 언제든 Play 스토어에서 해지할 수 있어요. 무료 체험은 신규 구독자에게 제공됩니다.</p>
+    </div>
+  </section>
+
+  <!-- AI 도우미 (KJ Labs AI 연동) -->
+  <section id="ai" class="py-16 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">AI helper</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">외운 단어를 <span class="marker">AI 도우미</span>와 넓히기</h2>
+      <p class="text-ink-2 leading-relaxed mb-10 max-w-3xl">
+        인터넷 없이 휴대폰 안에서만 동작하는 AI가 예문을 만들어 주고, 틀린 이유를 설명해 줍니다.
+        단어와 질문은 휴대폰 밖으로 나가지 않아요.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">📝 이 단어로 만든 예문</h3>
+          <p class="text-[15px] leading-relaxed text-ink-2">단어 카드를 뒤집고 <b style="color: var(--ink);">"AI 예문 더 보기"</b>를 누르면 그 단어로 만든 쉬운 예문 3개와 해석, 자주 쓰는 표현을 보여 줍니다.</p>
+        </article>
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">❓ 왜 틀렸을까?</h3>
+          <p class="text-[15px] leading-relaxed text-ink-2">퀴즈에서 틀리면 <b style="color: var(--ink);">"왜 틀렸는지 AI에게 묻기"</b>로 내가 고른 보기와 정답이 어떻게 다른지, 어떻게 구별하면 좋을지 설명받을 수 있어요.</p>
+        </article>
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">🎤 더 물어보기</h3>
+          <p class="text-[15px] leading-relaxed text-ink-2">답 아래에서 글이나 <b style="color: var(--ink);">음성</b>으로 이어서 물어볼 수 있어요. 녹음은 🎤를 누른 동안만 하고, 소리는 휴대폰 안의 AI 앱으로만 전달됩니다.</p>
+        </article>
+      </div>
+
+      <div class="sketch p-6 reveal">
+        <h3 class="text-lg font-bold mb-3">처음 설정</h3>
+        <ol class="space-y-2 text-[15px] leading-relaxed list-decimal pl-5">
+          <li>같은 휴대폰에 <a href="../mathkeyboard-ai/" class="underline font-bold">KJ Labs AI</a> 앱을 설치합니다.</li>
+          <li>그 앱의 <b>모델 스토어</b>에서 <b>Gemma 4 E4B</b> 모델을 받습니다. (메모리가 12GB 미만인 폰은 <b>Gemma 4 E2B</b>)</li>
+          <li>D-day 영어에서 단어 카드를 뒤집으면 "AI 예문 더 보기" 버튼이 나타납니다. 버튼 옆 ⓘ에서 사용법을 다시 볼 수 있어요.</li>
+        </ol>
+        <p class="text-sm text-ink-2 mt-4">
+          AI 도우미는 하루 3번까지 무료로 써 볼 수 있고, 정기구독하면 무제한입니다.
+          처음 한 번은 모델을 준비하느라 30초쯤 걸릴 수 있어요. 휴대폰에서 도는 작은 모델이라 틀린 답을 할 수 있으니 교재와 함께 확인해 주세요.
+          AI 앱이 없어도 D-day 영어의 다른 기능은 그대로 쓸 수 있습니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 앱 연동 -->
+  <section id="link" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">works together</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">InkBridge와 함께 쓰면</h2>
+      <p class="text-ink-2 mb-10">같은 휴대폰에 설치되어 있으면 자동으로 연결됩니다.</p>
+
+      <a href="../inkbridge/" class="sketch p-6 reveal flex gap-4 items-start">
+        <img src="../inkbridge/icon.png" alt="" width="56" height="56"
+             class="w-14 h-14 rounded-2xl border-2 shrink-0" style="border-color: var(--ink);">
+        <div class="min-w-0">
+          <h3 class="font-bold text-lg mb-1">InkBridge</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">새 단어 학습과 복습을 마치면, 그날 공부한 기록이 InkBridge 플래너의 날짜별 목록에 자동으로 쌓이고 학습 통계로 모아 볼 수 있습니다.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        D-day 영어는 Google Play로 출시됩니다.<br class="hidden sm:inline">
+        출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.
+      </p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">D-day 영어</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="terms.html" class="underline">이용약관</a></p>
+    <p class="mt-4 text-xs max-w-2xl mx-auto px-4 leading-relaxed">
+      TOEIC·TOEFL은 ETS의 등록 상표이며, 앱은 ETS와 관련이 없습니다. 레벨 구분은 학습 편의를 위한 참고 분류입니다.
+    </p>
+  </footer>
+
+  <script>
+    // 스크롤하면 살짝 나타나기
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
