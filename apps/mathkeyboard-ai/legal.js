@@ -18,7 +18,7 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
     });
     const h1 = document.querySelector('article[data-section="' + lang + '"] h1');
-    if (h1) document.title = 'MathKeyboard(LaTeX) AI ' + h1.textContent;
+    if (h1) document.title = 'KJ Labs AI ' + h1.textContent;
   }
 
   document.querySelectorAll('.lang button').forEach((btn) => {

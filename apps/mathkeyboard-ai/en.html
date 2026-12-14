@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KJ Labs AI</title>
+  <link rel="alternate" hreflang="ko" href="https://heasolpapa1222-dev.github.io/apps/mathkeyboard-ai/">
+  <link rel="alternate" hreflang="en" href="https://heasolpapa1222-dev.github.io/apps/mathkeyboard-ai/en.html">
+  <meta name="description" content="On-device AI that runs entirely on your phone. Chat, solve problems from photos, and power AI features in the MathKeyboard (LaTeX) keyboard, D-day study apps and InkBridge.">
+  <meta property="og:title" content="KJ Labs AI — the on-device AI engine behind KJ Labs apps">
+  <meta property="og:description" content="Chat, solve problems and turn on AI in linked apps — all on your phone, offline.">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* MathKeyboard(LaTeX) 페이지와 같은 종이 + 흑연 톤 */
+    :root {
+      --paper: #f7f5ef;
+      --paper-2: #efece3;
+      --card: #fffdf8;
+      --ink: #26241f;
+      --ink-2: #5d5a52;
+      --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #c2410c;      /* 빨간 연필 */
+      --accent-soft: #fbe7dc;
+      --premium: #a16207;
+      --premium-soft: #fdf1cf;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17;
+        --paper-2: #23221e;
+        --card: #262520;
+        --ink: #ece8dd;
+        --ink-2: #aaa596;
+        --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #fb923c;
+        --accent-soft: #3a2518;
+        --premium: #facc15;
+        --premium-soft: #3a3115;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520; --ink: #ece8dd; --ink-2: #aaa596;
+      --line: #3b3932; --grid: rgba(255, 250, 235, 0.045); --accent: #fb923c; --accent-soft: #3a2518;
+      --premium: #facc15; --premium-soft: #3a3115;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .bg-card { background: var(--card); }
+    .bg-paper-2 { background: var(--paper-2); }
+
+    /* 손으로 그린 듯한 테두리 */
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .sketch-soft {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+    }
+    /* 형광펜 밑줄 */
+    .marker {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      padding: 0 2px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--premium-soft); color: var(--premium); white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--ink);
+    }
+    .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--accent); }
+    .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { background: var(--card); }
+    .btn-primary, .btn-ghost { transition: transform .15s, box-shadow .15s, background .15s; }
+    .btn-disabled {
+      border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed;
+    }
+
+    .katex { font-size: 1.1em; color: var(--ink); }
+
+    /* 풀이 단계 */
+    .step { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .step:last-child { border-bottom: 0; }
+    .step-no { font-family: 'Nanum Pen Script', cursive; font-size: 22px; color: var(--accent); min-width: 18px; }
+
+    /* 모델 표 */
+    .model-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .model-table th, .model-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .model-table th { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+    /* 연동 앱 목록 */
+    .app-row { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+    .app-row:last-child { border-bottom: 0; }
+    .app-ico { font-size: 28px; line-height: 44px; text-align: center; }
+    .lang-switch { font-size: 13px; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .lang-switch:hover { border-color: var(--ink); }
+    /* 영어 페이지: 단어 단위 줄바꿈 */
+    body { word-break: normal; }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 메뉴 -->
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← All apps</a>
+      <div class="hidden md:flex gap-5 text-sm font-medium">
+        <a href="#features" class="hover:text-accent">Features</a>
+        <a href="#linked-apps" class="hover:text-accent">Linked apps</a>
+        <a href="#models" class="hover:text-accent">Models</a>
+        <a href="#notes" class="hover:text-accent">Good to know</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./" class="lang-switch" hreflang="ko" lang="ko">한국어</a>
+        <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">Release</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div class="grid md:grid-cols-[1.15fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-accent mb-2">No internet. All on your phone.</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          The <span class="marker">AI engine</span><br>behind KJ Labs apps
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          KJ Labs AI runs entirely on your phone once you download a model.
+          Chat with it and solve problems from photos on its own —
+          and just by being installed, it turns on AI features in the
+          <b>MathKeyboard (LaTeX) keyboard, D-day study apps and InkBridge</b>.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#linked-apps" class="btn-primary font-bold px-6 py-3 rounded-full">See linked apps</a>
+          <a href="#features" class="btn-ghost font-bold px-6 py-3 rounded-full">Explore features</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0+ · 6GB RAM or more recommended · No sign-up · Free</p>
+      </div>
+
+      <!-- 문제 읽기 → 풀이 예시 -->
+      <div class="relative">
+        <img src="icon.png" alt="KJ Labs AI icon" width="112" height="112"
+             class="absolute -top-8 -right-2 w-24 h-24 sm:w-28 sm:h-28 rounded-3xl shadow-lg rotate-6 border-2" style="border-color: var(--ink);">
+        <div class="sketch p-5 sm:p-6" aria-label="Example solution screen">
+          <p class="font-hand text-xl text-ink-2 mb-2">📷 Read the problem</p>
+          <div class="sketch-soft px-4 py-4 text-center overflow-x-auto mb-4" data-tex="\int_{0}^{2} (3x^2 - 2x)\,dx"></div>
+          <p class="font-hand text-xl text-ink-2 mb-1">💡 Step-by-step</p>
+          <div class="text-[15px]">
+            <div class="step"><span class="step-no">1</span><span class="overflow-x-auto" data-tex="\int (3x^2 - 2x)\,dx = x^3 - x^2 + C"></span></div>
+            <div class="step"><span class="step-no">2</span><span class="overflow-x-auto" data-tex="\left[x^3 - x^2\right]_{0}^{2} = (8 - 4) - 0"></span></div>
+            <div class="step"><span class="step-no">3</span><span class="overflow-x-auto" data-tex="= 4"></span></div>
+          </div>
+          <p class="text-sm text-ink-2 mt-3">❓ "Why did the constant C disappear?" — ask a follow-up</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 핵심 3가지 -->
+  <section class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔒</div>
+        <h3 class="font-bold text-lg mb-1">Stays on your phone</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">Questions, photos, voice and documents never leave your device. The internet is used only to download models.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🔗</div>
+        <h3 class="font-bold text-lg mb-1">AI for other apps</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">Just install it, and AI buttons appear in the keyboard, study apps and journal app.</p>
+      </div>
+      <div class="sketch p-5 reveal">
+        <div class="text-3xl mb-2">🆓</div>
+        <h3 class="font-bold text-lg mb-1">This app is free</h3>
+        <p class="text-ink-2 text-sm leading-relaxed">No ads, no account. AI features in linked apps come with free daily uses in each app.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 -->
+  <section id="features" class="py-16 sm:py-20" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">features</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">Inside the app</h2>
+      <p class="text-ink-2 mb-10">Pick the <b>Chat</b> or <b>Image</b> tab at the top.</p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">💬 Chat</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li>Ask anything — concepts, formulas, open questions</li>
+            <li>Math problems get <b>step-by-step solutions</b> with nicely rendered formulas</li>
+            <li>Recall previous inputs with the up/down arrows</li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">📷 Image</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li>Take a photo or pick one from your gallery</li>
+            <li>"Solve it" → reads the formulas and <b>solves step by step</b></li>
+            <li>"What is this about?" → reads the text and <b>sums it up</b></li>
+          </ul>
+        </article>
+
+        <article class="sketch p-6 reveal">
+          <h3 class="text-xl font-bold mb-4">🧑‍💼 Personal assistant</h3>
+          <ul class="space-y-3 text-[15px] leading-relaxed">
+            <li>🎤 Ask by voice (up to 30 seconds of dictation)</li>
+            <li>📎 Add a PDF or TXT and <b>ask your documents</b></li>
+            <li>🧠 "Remember…" · ⏰ alarms · ⏱ timers · 📅 events</li>
+          </ul>
+        </article>
+      </div>
+      <p class="text-sm text-ink-2 mt-6">🚩 If an AI answer is offensive or harmful, tap <b>Report</b> under it to let us know.</p>
+      <p class="text-sm text-ink-2 mt-2">The app's screens are currently in Korean; answers follow the language of your question.</p>
+    </div>
+  </section>
+
+  <!-- 연동 앱 -->
+  <section id="linked-apps" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">linked apps</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">KJ Labs apps that work with it</h2>
+      <p class="text-ink-2 mb-8">
+        With KJ Labs AI installed, the apps below turn on AI features <b>automatically</b>.
+        No setup, no need to open this app — everything is processed on your phone, offline.
+      </p>
+
+      <div class="sketch p-4 sm:p-6 reveal">
+        <div class="app-row">
+          <div class="app-ico">⌨️</div>
+          <div>
+            <h3 class="font-bold"><a href="../mathkeyboard-latex/" class="underline">MathKeyboard (LaTeX)</a> <span class="text-sm text-ink-2 font-normal">math keyboard</span></h3>
+            <p class="text-sm text-ink-2 leading-relaxed">🤖 AI helper on the right disc: <b>speech → formula</b>, fix a formula, 💬 ask the AI · 📷 on-screen formulas [AI read] [AI solve] · ✍️ AI suggestions for each handwritten line</p>
+          </div>
+        </div>
+        <div class="app-row">
+          <div class="app-ico">📐</div>
+          <div>
+            <h3 class="font-bold"><a href="../ddaymath/" class="underline">D-day Math</a> · D-day Science</h3>
+            <p class="text-sm text-ink-2 leading-relaxed"><b>AI tutor</b> under the explanation after grading — why your answer was wrong, follow-up questions</p>
+          </div>
+        </div>
+        <div class="app-row">
+          <div class="app-ico">🔤</div>
+          <div>
+            <h3 class="font-bold">D-day English · <a href="../ddayjapanese/" class="underline">D-day Japanese</a> · <a href="../ddayhanja/" class="underline">D-day Hanja</a></h3>
+            <p class="text-sm text-ink-2 leading-relaxed"><b>AI example sentences</b> on the back of word cards (with readings for Japanese, related words for Hanja), and an explanation when you miss a quiz question</p>
+          </div>
+        </div>
+        <div class="app-row">
+          <div class="app-ico">🍜</div>
+          <div>
+            <h3 class="font-bold">D-day Trip_Japanese</h3>
+            <p class="text-sm text-ink-2 leading-relaxed">Menu and sign photos to Japanese text, pronunciation and meaning — <b>offline</b>. Allergy and ingredient details are not shown, so always check them yourself.</p>
+          </div>
+        </div>
+        <div class="app-row">
+          <div class="app-ico">🩺</div>
+          <div>
+            <h3 class="font-bold">D-day Med</h3>
+            <p class="text-sm text-ink-2 leading-relaxed">Ask the AI about what you studied, 🎤 by voice if you like</p>
+          </div>
+        </div>
+        <div class="app-row">
+          <div class="app-ico">📔</div>
+          <div>
+            <h3 class="font-bold"><a href="../inkbridge/" class="underline">InkBridge</a> <span class="text-sm text-ink-2 font-normal">journal · handwriting notes</span></h3>
+            <p class="text-sm text-ink-2 leading-relaxed">Polish entries, title and tag suggestions, 🎤 dictation, 💡 solutions, ask your journal (Plus features)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mt-6">
+        <div class="sketch-soft p-5">
+          <h3 class="font-bold mb-2">🆓 Free uses</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">AI features in each linked app have free daily uses; after that, that app's subscription is needed. KJ Labs AI itself is free.</p>
+        </div>
+        <div class="sketch-soft p-5">
+          <h3 class="font-bold mb-2">🧠 Shared memory</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">Other apps don't use your saved memories by default. You can allow it per app in the 🧠 Memory panel of the Chat tab.</p>
+        </div>
+        <div class="sketch-soft p-5">
+          <h3 class="font-bold mb-2">🔧 Not working?</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">Make sure the required model (Gemma 4) is downloaded in KJ Labs AI. Without it, AI buttons simply don't appear and everything else still works. The first request takes 10–20 seconds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 모델 · 기기 -->
+  <section id="models" class="py-16 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">models</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-3">First setup — download models</h2>
+      <p class="text-ink-2 mb-8">
+        Download models from the <b>Model Store</b> (shop icon) at the top of the app.
+        <b>"Models for this phone"</b> at the top of the store checks your chip, memory and storage and marks each one as required, recommended or optional.
+      </p>
+
+      <div class="sketch p-4 sm:p-6 reveal overflow-x-auto">
+        <table class="model-table">
+          <thead><tr><th>Model</th><th>What it does</th><th>Devices</th></tr></thead>
+          <tbody>
+            <tr><td><b>Gemma 4 E4B</b> <span class="chip">Required</span></td><td>Chat, math solutions, answers, speech → formula and linked-app AI — accurate even on hard problems</td><td>12GB RAM or more (GPU, CPU fallback)</td></tr>
+            <tr><td><b>Gemma 4 E2B</b> <span class="chip">Required</span></td><td>A smaller model for the same jobs — faster, but often wrong on hard problems</td><td>Under 12GB RAM (GPU, CPU fallback)</td></tr>
+            <tr><td><b>Engine v3</b> (NPU)</td><td>Reading images — fastest and most accurate</td><td>Snapdragon 8 Elite</td></tr>
+            <tr><td><b>LFM2.5-VL</b> (GPU)</td><td>Reading images</td><td>Other devices (not needed if you have Engine v3)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-ink-2 mt-4">Models are several GB, so Wi-Fi is recommended. Progress shows in the notification bar, and downloads continue even if you close the app.</p>
+    </div>
+  </section>
+
+  <!-- 알아 둘 점 -->
+  <section id="notes" class="py-16 sm:py-20 bg-paper-2" style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <p class="font-hand text-2xl text-accent">notes</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-10">Good to know</h2>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="sketch p-5 reveal">
+          <h3 class="font-bold mb-1">✏️ Double-check the problem</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">These are small models running on a phone, so they can misread similar characters or get facts wrong. Please double-check anything important.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <h3 class="font-bold mb-1">🔁 Auto-stop on repetition</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">If the AI starts repeating itself, it stops automatically and lets you know. Try rephrasing your question.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <h3 class="font-bold mb-1">🔒 Privacy</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">All AI processing happens on your phone. There are no ads and no analytics. See the <a href="privacy.html#en" class="underline">Privacy Policy</a> for details.</p>
+        </div>
+        <div class="sketch p-5 reveal">
+          <h3 class="font-bold mb-1">🏠 The icon changes</h3>
+          <p class="text-sm text-ink-2 leading-relaxed">When a linked app is installed, the home screen icon changes to "person + robot", and switches back when none is.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16 sm:py-20">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Coming to Google Play</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">
+        KJ Labs AI will be released on Google Play. The app is free and has no ads.
+      </p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Coming soon on Google Play</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">KJ Labs AI</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">Contact</a> · <a href="../../" class="underline">Other apps</a></p>
+    <p class="mt-1"><a href="privacy.html#en" class="underline">Privacy Policy</a> · <a href="./" class="underline" lang="ko">한국어</a></p>
+  </footer>
+
+  <script>
+    // ─── data-tex 요소를 KaTeX로 렌더링 (실패 시 원문 표시) ───
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-tex]').forEach((el) => {
+        const tex = el.dataset.tex;
+        if (window.katex) {
+          try {
+            katex.render(tex, el, { displayMode: false, throwOnError: false });
+            return;
+          } catch (e) { /* 아래에서 원문 표시 */ }
+        }
+        el.textContent = tex;
+      });
+    });
+
+    // ─── 스크롤하면 살짝 나타나기 ───
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
