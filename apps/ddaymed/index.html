@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-day Med</title>
+  <meta name="description" content="약·영양제의 남은 수량과 유통기한을 D-day로 보여 주고, 복용 시간을 알려 주는 안드로이드 약 관리 앱. 약봉투 AI 스캔, 식약처 의약품 검색, 처방약 기록, 가족·반려동물 관리.">
+  <meta property="og:title" content="D-day Med — 우리 집 약상자를 D-day로">
+  <meta property="og:description" content="남은 약·유통기한 D-day, 복용 알림, 약봉투 AI 스캔">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f5ef; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #1f7a6d; --accent-soft: #d8efe9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #7fd1c1; --accent-soft: #183530;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #7fd1c1; --accent-soft: #183530;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+    header.top { padding: 16px 0; }
+    header.top a { color: var(--ink-2); text-decoration: none; font-size: 14px; }
+    .hero { display: flex; gap: 24px; align-items: center; padding: 32px 0 24px; flex-wrap: wrap; }
+    .hero img { width: 112px; height: 112px; border-radius: 26px; border: 2px solid var(--ink); }
+    .kicker { font-family: 'Nanum Pen Script', cursive; font-size: 26px; color: var(--accent); margin: 0; line-height: 1.2; }
+    h1 { font-family: 'Gowun Dodum', sans-serif; font-size: clamp(30px, 6vw, 44px); margin: 4px 0 8px; line-height: 1.2; }
+    .lead { color: var(--ink-2); margin: 0; max-width: 560px; }
+    .badge { display: inline-block; margin-top: 12px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 700; }
+    h2 { font-family: 'Gowun Dodum', sans-serif; font-size: 24px; margin: 48px 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 18px; box-shadow: 3px 3px 0 var(--line); }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+    .note { background: var(--accent-soft); border-radius: 12px; padding: 16px 18px; font-size: 14.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--card); border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--accent-soft); }
+    footer { margin: 64px 0 32px; color: var(--ink-2); font-size: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><a href="../../">← KJ Labs</a></header>
+
+    <section class="hero">
+      <img src="icon.png" alt="D-day Med 아이콘">
+      <div>
+        <p class="kicker">우리 집 약상자</p>
+        <h1>D-day Med</h1>
+        <p class="lead">약이 며칠 뒤에 떨어지는지, 유통기한이 언제인지 D-day로 보여 주고, 먹을 시간이 되면 알려 줘요. 약봉투를 찍으면 이름과 복용법이 자동으로 들어가요.</p>
+        <span class="badge">Android · 출시 준비 중</span>
+      </div>
+    </section>
+
+    <h2>이런 걸 해요</h2>
+    <div class="grid">
+      <div class="card"><h3>📅 남은 약 D-day</h3><p>남은 수량과 복용량으로 약이 떨어지는 날을 계산하고, 유통기한까지 남은 날도 색으로 보여 줘요.</p></div>
+      <div class="card"><h3>⏰ 복용 알림</h3><p>아침·점심·저녁·자기 전, 격일·주 1회, N시간마다까지. 휴대폰을 다시 켜도 알림이 다시 맞춰져요.</p></div>
+      <div class="card"><h3>📷 약봉투 AI 스캔</h3><p>약봉투·처방전을 찍으면 약 이름, 1회 복용량, 횟수, 일수를 채워 줘요. 저장 전에 꼭 확인할 수 있어요.</p></div>
+      <div class="card"><h3>🔍 식약처 의약품 검색</h3><p>약 이름으로 효능·효과와 주의사항을 찾아 저장해요.</p></div>
+      <div class="card"><h3>💊 처방약 기록</h3><p>병원·약국·처방일·처방 일수를 기록하고 복용 기한을 자동으로 계산해요.</p></div>
+      <div class="card"><h3>👨‍👩‍👧 가족·반려동물</h3><p>구성원별로 약을 나눠 관리해요. 반려동물은 체중도 기록할 수 있어요. (PRO)</p></div>
+      <div class="card"><h3>🗄️ 구급통</h3><p>거실·침실 구급통 칸에 약을 배치해 어디 있는지 바로 찾아요.</p></div>
+      <div class="card"><h3>📊 복용 달력</h3><p>날짜별로 먹었는지 점으로 보여 주고, 연속 복용 기록을 세요.</p></div>
+    </div>
+
+    <h2>KJ Labs 앱과 함께</h2>
+    <div class="grid">
+      <div class="card"><h3>InkBridge</h3><p>오늘 남은 복용·재구매가 필요한 약 수를 InkBridge 홈에 보여 주고, 이번 주 복약 체크표를 보내 인쇄해서 손으로 체크할 수 있어요.</p></div>
+      <div class="card"><h3>KJ Labs AI</h3><p>식약처 설명을 3줄로 요약하고, 말로 약을 등록하고, 인터넷 없이 폰 안에서 약봉투를 읽어요. PRO에서는 AI 비서가 "오늘 무슨 약 먹어?"에 답해요.</p></div>
+    </div>
+
+    <h2>무료와 PRO</h2>
+    <table>
+      <thead><tr><th>기능</th><th>무료</th><th>PRO</th></tr></thead>
+      <tbody>
+        <tr><td>약상자·D-day·복용 알림·식약처 검색·복용 달력</td><td>✓</td><td>✓</td></tr>
+        <tr><td>약봉투 AI 스캔</td><td>월 3회</td><td>하루 30회·월 300회</td></tr>
+        <tr><td>구급통</td><td>1개</td><td>무제한</td></tr>
+        <tr><td>가족·반려동물 구성원 관리</td><td>–</td><td>✓</td></tr>
+        <tr><td>광고</td><td>배너 광고</td><td>없음</td></tr>
+      </tbody>
+    </table>
+
+    <h2>안심하고 쓰도록</h2>
+    <div class="note">
+      약과 복용 기록은 <b>휴대폰 안에만</b> 저장돼요. 회원가입도 없어요. 약봉투 AI 스캔을 쓸 때만 사진이 Google Gemini로 보내지고, KJ Labs 서버에는 저장하지 않아요. 앱은 의료기기가 아니며, 복용법은 항상 의사·약사의 지시를 따라 주세요.
+    </div>
+
+    <footer>
+      <p><a href="privacy.html">개인정보처리방침 · Privacy</a> · <a href="terms.html">이용약관 · Terms</a> · <a href="mailto:kjlabs.app@gmail.com">문의</a></p>
+      <p>© 2026 KJ Labs</p>
+    </footer>
+  </div>
+</body>
+</html>
