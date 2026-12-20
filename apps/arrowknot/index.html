@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>화살 매듭 · Arrow Knot</title>
+  <meta name="description" content="검은 입체 도형에 얽힌 금색 화살표를 막히지 않은 것부터 하나씩 빼내는 3D 퍼즐 게임. 돌리고, 찾고, 딸깍 풀어내세요.">
+  <meta property="og:title" content="화살 매듭 — 3D 화살표 퍼즐">
+  <meta property="og:description" content="얽힌 금색 화살표를 하나씩 풀어내는 3D 퍼즐 게임">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 게임의 금색을 포인트로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #a16207; --accent-soft: #f6e7bf;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #f2c661; --accent-soft: #3a3115;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #f2c661; --accent-soft: #3a3115;
+    }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker { background: linear-gradient(transparent 62%, var(--accent-soft) 62%); padding: 0 2px; }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-disabled { border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed; }
+    .phone { border: 2px solid var(--ink); border-radius: 28px; box-shadow: 6px 6px 0 var(--line); background: #0b0b0e; }
+  </style>
+</head>
+<body>
+
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
+      <div>
+        <p class="font-hand text-2xl text-accent mb-2">3D 화살표 퍼즐</p>
+        <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">
+          얽힌 화살표를<br>
+          <span class="marker">하나씩, 딸깍</span>
+        </h1>
+        <p class="text-lg text-ink-2 leading-relaxed mb-8">
+          검은 입체 도형 위에 금색 화살표들이 모서리를 넘나들며 꼬여 있습니다.
+          앞이 막히지 않은 화살표를 누르면 머리 방향으로 미끄러져 빠져나가요.
+          막힌 화살표를 누르면 하트를 잃으니, 도형을 이리저리 돌려 순서를 찾아보세요.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#download" class="btn-primary font-bold px-6 py-3 rounded-full">Google Play 출시 예정</a>
+        </div>
+        <p class="text-sm text-ink-2 mt-5">Android 8.0 이상 · 무료 (광고 포함)</p>
+      </div>
+      <div class="flex justify-center gap-4">
+        <img src="shot2.jpg" alt="화살 매듭 게임 화면 — 검은 정육면체에 금색 화살표가 얽혀 있다" width="540" height="1040"
+             class="phone w-40 sm:w-52 h-auto">
+        <img src="shot1.jpg" alt="화살 매듭 게임 화면 — 직육면체 위의 금색 화살표" width="540" height="1040"
+             class="phone w-40 sm:w-52 h-auto mt-10 hidden sm:block">
+      </div>
+    </div>
+  </section>
+
+  <!-- 특징 -->
+  <section class="py-16" style="border-top: 1px solid var(--line);">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="font-soft text-3xl font-bold mb-8">이런 게임이에요</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">🧊</div>
+          <h3 class="font-bold text-lg mb-1">여러 가지 입체 도형</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">정육면체, 직육면체, 계단, 피라미드, L자, 십자, 고리까지. 도형이 바뀔 때마다 새로운 길이 생깁니다.</p>
+        </div>
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">🏹</div>
+          <h3 class="font-bold text-lg mb-1">모서리를 넘는 화살표</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">화살표는 면과 면을 넘나들며 구불구불 이어지고, 빠질 때도 뱀처럼 길을 따라 미끄러집니다.</p>
+        </div>
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">⌨️</div>
+          <h3 class="font-bold text-lg mb-1">청축 키보드 손맛</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">화살표가 빠질 때마다 금빛으로 빛나며 "딸깍" 소리와 진동. 도형을 돌릴 때도 톡톡 진동이 옵니다.</p>
+        </div>
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">✨</div>
+          <h3 class="font-bold text-lg mb-1">검정과 금의 광택</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">유광 검정 도형과 금속 금 화살표에 조명이 비쳐, 돌릴 때마다 반사광이 흘러갑니다.</p>
+        </div>
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">⭐</div>
+          <h3 class="font-bold text-lg mb-1">레벨과 챕터</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">실수 없이 풀면 별 3개. 레벨이 오를수록 도형은 커지고 화살표는 더 길고 촘촘하게 얽힙니다.</p>
+        </div>
+        <div class="sketch p-5">
+          <div class="text-3xl mb-2">📅</div>
+          <h3 class="font-bold text-lg mb-1">오늘의 퍼즐</h3>
+          <p class="text-ink-2 text-sm leading-relaxed">매일 새로운 도형 하나. 연속으로 풀수록 보상이 커집니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.</p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">화살 매듭 · Arrow Knot</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="terms.html" class="underline">이용약관</a></p>
+  </footer>
+</body>
+</html>
