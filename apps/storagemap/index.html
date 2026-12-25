@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>정리왕 · 물건 위치 찾기</title>
+  <meta name="description" content="사진 위에 구역을 그려 물건의 위치를 기록하고, 검색으로 바로 찾는 정리 앱.">
+  <meta property="og:title" content="정리왕 — 사진으로 찾는 물건 위치">
+  <meta property="og:description" content="사진 위에 구역을 그려 물건의 위치를 기록하는 정리 앱">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* 사이트 공통 종이 톤 + 앱의 청록색을 포인트로 */
+    :root {
+      --paper: #f7f5ef; --paper-2: #efece3; --card: #fffdf8;
+      --ink: #26241f; --ink-2: #5d5a52; --line: #d9d4c7;
+      --grid: rgba(60, 55, 45, 0.06);
+      --accent: #00738a; --accent-soft: #c9ecf0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+        --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+        --grid: rgba(255, 250, 235, 0.045);
+        --accent: #7fd6e2; --accent-soft: #1c4149;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b1a17; --paper-2: #23221e; --card: #262520;
+      --ink: #ece8dd; --ink-2: #aaa596; --line: #3b3932;
+      --grid: rgba(255, 250, 235, 0.045);
+      --accent: #7fd6e2; --accent-soft: #1c4149;
+    }
+    body {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+    .font-hand { font-family: 'Nanum Pen Script', cursive; }
+    .font-soft { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+    .text-ink-2 { color: var(--ink-2); }
+    .text-accent { color: var(--accent); }
+    .sketch {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 12px / 12px 20px 14px 18px;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .marker { background: linear-gradient(transparent 62%, var(--accent-soft) 62%); padding: 0 2px; }
+    .btn-primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+    .btn-disabled { border: 2px dashed var(--line); color: var(--ink-2); background: transparent; cursor: not-allowed; }
+    .phone { border: 2px solid var(--ink); border-radius: 28px; box-shadow: 6px 6px 0 var(--line); background: #0b0b0e; }
+  </style>
+</head>
+<body>
+
+  <header class="sticky top-0 z-40 backdrop-blur" style="background: color-mix(in srgb, var(--paper) 85%, transparent); border-bottom: 1px solid var(--line);">
+    <nav class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="../../" class="text-sm text-ink-2 hover:underline whitespace-nowrap">← 앱 목록</a>
+      <a href="#download" class="btn-primary text-sm font-bold px-4 py-1.5 rounded-full whitespace-nowrap">출시 안내</a>
+    </nav>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="max-w-3xl mx-auto px-4 pt-12 pb-16 sm:pt-20">
+    <img src="icon.png" alt="" width="96" height="96" class="rounded-2xl mb-6">
+    <h1 class="font-soft text-4xl sm:text-5xl font-bold leading-tight mb-5">어디 뒀더라? <span class="marker">정리왕</span></h1>
+    <p class="text-lg text-ink-2 leading-relaxed mb-6">
+      옷장, 창고, 냉장고 사진을 찍고 그 위에 구역을 그려 두세요. 물건을 검색하면 사진에서 자리를 바로 보여 줍니다. 회원가입은 없어요.
+    </p>
+    <ul class="list-disc pl-5 text-ink-2 leading-relaxed space-y-1">
+      <li>사진 위에 손가락으로 그리는 보관 구역</li>
+      <li>이름과 태그로 물건 검색, 사진에서 위치 표시</li>
+      <li>수량, 유통기한, 메모와 물건 사진 기록</li>
+      <li>유통기한이 가까운 물건을 첫 화면에 모아 보기</li>
+    </ul>
+    <p class="text-sm text-ink-2 mt-6">Android 8.0 이상 · 무료 (광고 포함, 1회 결제로 광고 제거 가능)</p>
+  </section>
+
+  <!-- 다운로드 -->
+  <section id="download" class="py-16" style="border-top: 1px solid var(--line);">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <p class="font-hand text-2xl text-accent">coming soon</p>
+      <h2 class="font-soft text-3xl sm:text-4xl font-bold mb-5">Google Play 출시 준비 중</h2>
+      <p class="text-ink-2 leading-relaxed mb-8">출시되면 이 페이지에서 바로 Play 스토어로 이동할 수 있어요.</p>
+      <span class="btn-disabled inline-block font-bold px-8 py-3 rounded-full" aria-disabled="true">Google Play 출시 예정</span>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-sm text-ink-2" style="border-top: 1px solid var(--line);">
+    <p class="font-hand text-xl mb-1">정리왕</p>
+    <p>© 2026 KJ Labs · <a href="mailto:kjlabs.app@gmail.com" class="underline">문의하기</a> · <a href="../../" class="underline">다른 앱 보기</a></p>
+    <p class="mt-1"><a href="privacy.html" class="underline">개인정보처리방침</a> · <a href="terms.html" class="underline">이용약관</a></p>
+  </footer>
+</body>
+</html>
